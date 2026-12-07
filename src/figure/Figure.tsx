@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import './figure.css';
 import {
-  FAR_BONES, GROUND_Y, HEAD_RADIUS, VIEWBOX_SIZE, bonePath, timeline,
+  FAR_BONES, GROUND_Y, HEAD_RADIUS, VIEWBOX_SIZE, bonePath, frameOf, timeline,
+  type Frame,
   type Bone, type FigureSpec, type Pose, type Target,
 } from './skeleton';
 
@@ -103,8 +104,8 @@ function Body({ keyframes, targets, still }: BodyProps) {
   );
 }
 
-function Ground() {
-  return <line className="fig-ground" x1={0} y1={GROUND_Y} x2={VIEWBOX_SIZE} y2={GROUND_Y} />;
+function Ground({ frame }: { frame: Frame }) {
+  return <line className="fig-ground" x1={frame.x} y1={GROUND_Y} x2={frame.x + frame.size} y2={GROUND_Y} />;
 }
 
 function MovementArrow({ arrow, markerId }: { arrow: NonNullable<FigureSpec['arrow']>; markerId: string }) {
@@ -139,19 +140,25 @@ export function Figure({ spec, mode, frame, label, className }: FigureProps) {
 
   const cls = `fig${className ? ` ${className}` : ''}`;
 
+  const box = frameOf(spec);
+  const viewBox = `${box.x} ${box.y} ${box.size} ${box.size}`;
+
   if (mode === 'steps') {
+    // Chaque moitié est un <svg> imbriqué : elle est rognée à son propre cadre.
     return (
-      <svg className={cls} role="img" aria-label={label} viewBox="0 0 400 215" xmlns="http://www.w3.org/2000/svg">
+      <svg className={cls} role="img" aria-label={label} viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
         {defs}
-        <Ground />
-        <Body keyframes={keyframes} targets={[]} still={0} />
-        <text className="fig-caption" x={100} y={207} textAnchor="middle">1 · Départ</text>
-        <g transform="translate(200,0)">
-          <Ground />
+        <svg x={0} y={0} width={VIEWBOX_SIZE} height={VIEWBOX_SIZE} viewBox={viewBox}>
+          <Ground frame={box} />
+          <Body keyframes={keyframes} targets={[]} still={0} />
+        </svg>
+        <svg x={VIEWBOX_SIZE} y={0} width={VIEWBOX_SIZE} height={VIEWBOX_SIZE} viewBox={viewBox}>
+          <Ground frame={box} />
           {arrow && <MovementArrow arrow={arrow} markerId={targetMarker} />}
           <Body keyframes={keyframes} targets={targets} still={last} />
-          <text className="fig-caption" x={100} y={207} textAnchor="middle">2 · Arrivée</text>
-        </g>
+        </svg>
+        <text className="fig-caption" x={100} y={214} textAnchor="middle">1 · Départ</text>
+        <text className="fig-caption" x={300} y={214} textAnchor="middle">2 · Arrivée</text>
         <line className="fig-step-arrow" x1={170} y1={100} x2={230} y2={100} markerEnd={`url(#${mutedMarker})`} />
       </svg>
     );
@@ -162,10 +169,10 @@ export function Figure({ spec, mode, frame, label, className }: FigureProps) {
     : (prefersReducedMotion() || keyframes.length < 2 ? (keyframes.length < 2 ? 0 : last) : undefined);
 
   return (
-    <svg className={cls} role="img" aria-label={label} viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
+    <svg className={cls} role="img" aria-label={label} viewBox={viewBox}
       xmlns="http://www.w3.org/2000/svg">
       {defs}
-      <Ground />
+      <Ground frame={box} />
       {arrow && <MovementArrow arrow={arrow} markerId={targetMarker} />}
       <Body keyframes={keyframes} targets={targets} still={stillIndex} />
     </svg>

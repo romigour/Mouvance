@@ -1,9 +1,4 @@
 .fig {
-  --fig-body: #3f7fae;
-  --fig-body-far: #8db6d6;
-  --fig-target: #ff6b4a;
-  --fig-ground: #d1d5dc;
-  --fig-muted: #9aa3ae;
   display: block;
   width: 100%;
   height: auto;
@@ -16,13 +11,13 @@
   stroke-linejoin: round;
 }
 
-.fig-ground { stroke: var(--fig-ground); stroke-width: 3; }
-.fig-body { stroke: var(--fig-body); stroke-width: 13; }
-.fig-far { stroke: var(--fig-body-far); stroke-width: 13; }
-.fig-head { fill: var(--fig-body); stroke: none; }
-.fig-target { stroke: var(--fig-target); stroke-width: 13; }
-.fig-arrow { stroke: var(--fig-target); stroke-width: 4; }
-.fig-step-arrow { stroke: var(--fig-muted); stroke-width: 4; }
-.fig-marker-target path { fill: var(--fig-target); stroke: none; }
-.fig-marker-muted path { fill: var(--fig-muted); stroke: none; }
-.fig-caption { fill: var(--fig-muted); font-size: 12px; font-family: inherit; }
+.fig-ground { stroke: var(--fig-ground, #B4C0CB); stroke-width: 3; }
+.fig-body { stroke: var(--fig-body, #2F6FA3); stroke-width: 13; }
+.fig-far { stroke: var(--fig-body-far, #93B5D5); stroke-width: 13; }
+.fig-head { fill: var(--fig-body, #2F6FA3); stroke: none; }
+.fig-target { stroke: var(--fig-target, #F05A22); stroke-width: 13; }
+.fig-arrow { stroke: var(--fig-target, #F05A22); stroke-width: 4; }
+.fig-step-arrow { stroke: var(--fig-muted, #7D8B98); stroke-width: 4; }
+.fig-marker-target path { fill: var(--fig-target, #F05A22); stroke: none; }
+.fig-marker-muted path { fill: var(--fig-muted, #7D8B98); stroke: none; }
+.fig-caption { fill: var(--fig-muted, #7D8B98); font-size: 12px; font-family: inherit; }

@@ -153,3 +153,47 @@ export function timeline(n: number): { indices: number[]; keyTimes: number[]; du
   }
   return { indices, keyTimes: times.map((x) => Number((x / t).toFixed(4))), durationSec: Number(t.toFixed(4)) };
 }
+
+/** Épaisseur du trait des os (figure.css) et rayon de demi-flèche du marqueur. */
+export const STROKE_WIDTH = 13;
+export const ARROW_PAD = 8;
+export const FRAME_MARGIN = 4;
+
+export interface Box { minX: number; minY: number; maxX: number; maxY: number }
+export interface Frame { x: number; y: number; size: number }
+
+/** Boîte englobante de tout ce que la figure dessine, sur toutes les positions, avec la ligne du sol. */
+export function figureBox(spec: FigureSpec): Box {
+  const half = STROKE_WIDTH / 2;
+  const box: Box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: GROUND_Y };
+  const grow = (p: Point, r: number) => {
+    box.minX = Math.min(box.minX, p.x - r);
+    box.maxX = Math.max(box.maxX, p.x + r);
+    box.minY = Math.min(box.minY, p.y - r);
+    box.maxY = Math.max(box.maxY, p.y + r);
+  };
+  for (const kf of spec.keyframes) {
+    for (const [joint, pt] of Object.entries(kf) as [Joint, Point][]) {
+      grow(pt, joint === 'head' ? HEAD_RADIUS : half);
+    }
+  }
+  if (spec.arrow) {
+    grow(spec.arrow.from, ARROW_PAD);
+    grow(spec.arrow.to, ARROW_PAD);
+  }
+  return box;
+}
+
+/**
+ * Cadre carré (viewBox) de la figure : 200 × 200 tant qu'elle y tient, en la
+ * décalant au besoin ; sinon agrandi uniformément, ce qui réduit la figure.
+ */
+export function frameOf(spec: FigureSpec): Frame {
+  const b = figureBox(spec);
+  const lo = (v: number) => v - FRAME_MARGIN;
+  const hi = (v: number) => v + FRAME_MARGIN;
+  const size = Math.max(VIEWBOX_SIZE, hi(b.maxX) - lo(b.minX), hi(b.maxY) - lo(b.minY));
+  const place = (min: number, max: number) =>
+    lo(min) >= 0 && hi(max) <= size ? 0 : (min + max) / 2 - size / 2;
+  return { x: place(b.minX, b.maxX), y: place(b.minY, b.maxY), size };
+}

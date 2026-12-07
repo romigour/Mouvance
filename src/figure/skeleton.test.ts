@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { pose, bonePath, timeline, type PoseAngles, type Point } from './skeleton';
+import {
+  pose, bonePath, timeline, figureBox, frameOf, FRAME_MARGIN, GROUND_Y, VIEWBOX_SIZE,
+  type PoseAngles, type Point, type Pose, type FigureSpec,
+} from './skeleton';
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -44,5 +47,55 @@ describe('timeline', () => {
   });
   it('1 position', () => {
     expect(timeline(1)).toEqual({ indices: [0], keyTimes: [0], durationSec: 0 });
+  });
+});
+
+describe('figureBox et frameOf', () => {
+  const at = (x: number, y: number): Point => ({ x, y });
+  const flat = (x: number, y: number): Pose => ({
+    head: at(x, y), shoulderNear: at(x, y), shoulderFar: at(x, y), elbowNear: at(x, y), handNear: at(x, y),
+    elbowFar: at(x, y), handFar: at(x, y), hipNear: at(x, y), hipFar: at(x, y), kneeNear: at(x, y),
+    ankleNear: at(x, y), toeNear: at(x, y), kneeFar: at(x, y), ankleFar: at(x, y), toeFar: at(x, y),
+  });
+  const spec = (keyframes: Pose[], arrow?: FigureSpec['arrow']): FigureSpec =>
+    ({ view: 'side', keyframes, targets: [], arrow });
+
+  it('ajoute la moitié du trait aux articulations et le rayon à la tête', () => {
+    const p = { ...flat(100, 100), head: at(100, 50), toeNear: at(150, 120) };
+    const b = figureBox(spec([p]));
+    expect(b.minX).toBeCloseTo(100 - 11, 5);
+    expect(b.maxX).toBeCloseTo(150 + 6.5, 5);
+    expect(b.minY).toBeCloseTo(50 - 11, 5);
+    expect(b.maxY).toBeGreaterThanOrEqual(120 + 6.5);
+  });
+  it('réunit toutes les positions et les extrémités de la flèche', () => {
+    const b = figureBox(spec([flat(20, 100), flat(180, 100)], { from: at(5, 30), to: at(190, 60) }));
+    expect(b.minX).toBeLessThanOrEqual(5);
+    expect(b.maxX).toBeGreaterThanOrEqual(190);
+    expect(b.minY).toBeLessThanOrEqual(30);
+  });
+  it('inclut la ligne du sol', () => {
+    expect(figureBox(spec([flat(100, 50)])).maxY).toBeGreaterThanOrEqual(GROUND_Y);
+  });
+  it('garde le cadre 200 × 200 quand la figure y tient déjà', () => {
+    expect(frameOf(spec([flat(100, 100)]))).toEqual({ x: 0, y: 0, size: VIEWBOX_SIZE });
+  });
+  it('centre la figure quand un décalage suffit', () => {
+    const f = frameOf(spec([flat(10, 100), flat(150, 100)]));
+    expect(f.size).toBe(VIEWBOX_SIZE);
+    const b = figureBox(spec([flat(10, 100), flat(150, 100)]));
+    expect(f.x).toBeLessThan(0);
+    expect(b.minX - FRAME_MARGIN).toBeGreaterThanOrEqual(f.x);
+    expect(b.maxX + FRAME_MARGIN).toBeLessThanOrEqual(f.x + f.size);
+  });
+  it('agrandit uniformément le cadre quand la figure est trop large', () => {
+    const s = spec([flat(-20, 100), flat(230, 100)]);
+    const f = frameOf(s);
+    const b = figureBox(s);
+    expect(f.size).toBeGreaterThan(VIEWBOX_SIZE);
+    expect(f.size).toBeCloseTo(b.maxX - b.minX + 2 * FRAME_MARGIN, 5);
+    expect(b.minX - FRAME_MARGIN).toBeGreaterThanOrEqual(f.x - 1e-9);
+    expect(b.maxX + FRAME_MARGIN).toBeLessThanOrEqual(f.x + f.size + 1e-9);
+    expect(b.maxY + FRAME_MARGIN).toBeLessThanOrEqual(f.y + f.size + 1e-9);
   });
 });
