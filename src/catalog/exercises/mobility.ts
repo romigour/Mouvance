@@ -306,7 +306,7 @@ export const MOBILITY: Exercise[] = [
     figure: {
       view: 'side',
       keyframes: [ninety1, ninety2],
-      targets: [{ bone: 'thighFar', from: 0, to: 0.6 }],
+      targets: [{ bone: 'thighNear', from: 0, to: 0.6 }],
     },
   },
   {
