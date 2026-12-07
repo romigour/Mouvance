@@ -32,8 +32,8 @@ export const MOBILITY: Exercise[] = [
       keyframes: [lungeStart, lungeEnd],
       targets: [{ bone: 'thighFar', from: 0, to: 0.4 }],
       arrow: {
-        from: { x: lungeStart.hipFar.x + 8, y: hipY },
-        to: { x: lungeStart.hipFar.x + 33, y: hipY },
+        from: { x: lungeStart.hipFar.x - 40, y: hipY - 16 },
+        to: { x: lungeStart.hipFar.x - 12, y: hipY - 16 },
       },
     },
   },

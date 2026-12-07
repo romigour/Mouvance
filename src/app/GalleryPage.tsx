@@ -1,6 +1,7 @@
 import { CATALOG } from '../catalog'
 import { AXIS_LABELS, EQUIPMENT_LABELS, KIND_LABELS, ZONE_LABELS, ZONES } from '../domain/zones'
 import type { Ambiance, Exercise, ExerciseType, Zone } from '../domain/types'
+import './gallery.css'
 import { Figure } from '../figure/Figure'
 
 const TYPES: ExerciseType[] = ['mobility', 'core', 'balance', 'breathing']
@@ -18,7 +19,7 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
       </p>
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         <Figure spec={e.figure} mode="animated" label={e.name} className="gallery-figure" />
-        <Figure spec={e.figure} mode="steps" label={`${e.name}, positions`} className="gallery-figure" />
+        <Figure spec={e.figure} mode="steps" label={`${e.name}, positions`} className="gallery-figure gallery-figure-steps" />
       </div>
       <ul>
         {e.cues.map((c) => <li key={c}>{c}</li>)}
