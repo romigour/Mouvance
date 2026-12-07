@@ -59,12 +59,11 @@ function tick(s: SessionState): SessionState {
 }
 
 function replace(s: SessionState, items: RoutineItem[]): SessionState {
-  if (items.length === 0) return goTo(s, s.index + 1)
   const id = s.items[s.index].exerciseId
   let end = s.index + 1
   while (end < s.items.length && s.items[end].exerciseId === id) end++
   const merged = [...s.items.slice(0, s.index), ...items, ...s.items.slice(end)]
-  return { ...s, items: merged, phase: 'transition', remainingSec: TRANSITION_SEC }
+  return goTo({ ...s, items: merged }, s.index)
 }
 
 export function sessionReducer(s: SessionState, e: SessionEvent): SessionState {

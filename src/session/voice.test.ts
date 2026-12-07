@@ -95,4 +95,43 @@ describe('createVoice', () => {
     })
     expect(() => v.beep()).not.toThrow()
   })
+
+  function fakeCtx(state: string) {
+    const resume = vi.fn(async () => {})
+    const osc = { frequency: { value: 0 }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() }
+    const gain = { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() }
+    const ctx = { state, resume, currentTime: 0, destination: {}, createOscillator: () => osc, createGain: () => gain }
+    return { ctx: ctx as unknown as AudioContext, resume }
+  }
+
+  it('unlock creates and resumes the audio context', () => {
+    const f = fakeCtx('suspended')
+    const audio = vi.fn(() => f.ctx)
+    createVoice(true, { synth: undefined, audio }).unlock()
+    expect(audio).toHaveBeenCalledTimes(1)
+    expect(f.resume).toHaveBeenCalledTimes(1)
+  })
+
+  it('beep resumes a suspended context', () => {
+    const f = fakeCtx('suspended')
+    createVoice(true, { synth: undefined, audio: () => f.ctx }).beep()
+    expect(f.resume).toHaveBeenCalled()
+  })
+
+  it('beep does not resume a running context', () => {
+    const f = fakeCtx('running')
+    createVoice(true, { synth: undefined, audio: () => f.ctx }).beep()
+    expect(f.resume).not.toHaveBeenCalled()
+  })
+
+  it('unlock does nothing on a disabled voice', () => {
+    const audio = vi.fn()
+    createVoice(false, { synth: undefined, audio: audio as unknown as () => AudioContext }).unlock()
+    expect(audio).not.toHaveBeenCalled()
+  })
+
+  it('unlock swallows audio errors', () => {
+    const v = createVoice(true, { synth: undefined, audio: () => { throw new Error('x') } })
+    expect(() => v.unlock()).not.toThrow()
+  })
 })

@@ -3,21 +3,34 @@ export async function keepScreenOn(): Promise<() => Promise<void>> {
   if (!wakeLock) return async () => {}
 
   let sentinel: WakeLockSentinel | undefined
+  let stopped = false
+  let pending = false
+
   const acquire = async () => {
+    if (stopped || pending || (sentinel && !sentinel.released)) return
+    pending = true
     try {
-      sentinel = await wakeLock.request('screen')
+      const fresh = await wakeLock.request('screen')
+      if (stopped) {
+        await fresh.release().catch(() => {})
+      } else {
+        sentinel = fresh
+      }
     } catch {
       // économiseur de batterie, etc. : on continue sans écran allumé
+    } finally {
+      pending = false
     }
   }
   const onVisible = () => {
     if (document.visibilityState === 'visible') void acquire()
   }
 
-  await acquire()
   document.addEventListener('visibilitychange', onVisible)
+  await acquire()
 
   return async () => {
+    stopped = true
     document.removeEventListener('visibilitychange', onVisible)
     try {
       await sentinel?.release()

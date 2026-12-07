@@ -4,6 +4,8 @@ export interface Voice {
   speak(text: string): void
   beep(): void
   cancel(): void
+  /** To call from a user gesture: creates and resumes the audio context. */
+  unlock(): void
 }
 
 export interface VoiceDeps {
@@ -28,7 +30,7 @@ export function phrase(a: Announcement, nameOf: (id: string) => string): string 
   }
 }
 
-const NOOP_VOICE: Voice = { speak() {}, beep() {}, cancel() {} }
+const NOOP_VOICE: Voice = { speak() {}, beep() {}, cancel() {}, unlock() {} }
 
 export function createVoice(enabled: boolean, deps: VoiceDeps = {}): Voice {
   if (!enabled) return NOOP_VOICE
@@ -36,6 +38,12 @@ export function createVoice(enabled: boolean, deps: VoiceDeps = {}): Voice {
   const makeAudio =
     deps.audio ?? (typeof AudioContext !== 'undefined' ? () => new AudioContext() : undefined)
   let ctx: AudioContext | undefined
+  const audioContext = () => {
+    if (!makeAudio) return undefined
+    ctx ??= makeAudio()
+    if (ctx.state === 'suspended') void ctx.resume?.()?.catch?.(() => {})
+    return ctx
+  }
 
   return {
     speak(text) {
@@ -53,8 +61,8 @@ export function createVoice(enabled: boolean, deps: VoiceDeps = {}): Voice {
     },
     beep() {
       try {
-        if (!makeAudio) return
-        ctx ??= makeAudio()
+        const ctx = audioContext()
+        if (!ctx) return
         const t = ctx.currentTime
         const osc = ctx.createOscillator()
         const gain = ctx.createGain()
@@ -68,6 +76,13 @@ export function createVoice(enabled: boolean, deps: VoiceDeps = {}): Voice {
         osc.stop(t + 0.15)
       } catch {
         // le bip est un confort : jamais d'erreur
+      }
+    },
+    unlock() {
+      try {
+        audioContext()
+      } catch {
+        // sans effet
       }
     },
     cancel() {

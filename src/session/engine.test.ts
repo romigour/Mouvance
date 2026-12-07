@@ -124,10 +124,16 @@ describe('sessionReducer', () => {
     expect(s).toMatchObject({ phase: 'transition', remainingSec: 5, paused: true })
   })
 
-  it('replace with nothing behaves like skip', () => {
-    const s = run(startSession(routineOf([A, B])), { type: 'replace', items: [] })
-    expect(s.items).toEqual([A, B])
-    expect(s).toMatchObject({ index: 1, phase: 'transition', remainingSec: 5 })
+  it('replace with nothing removes the whole run of the exercise', () => {
+    const s = run(startSession(routineOf([AL, AR, B])), { type: 'replace', items: [] })
+    expect(s.items).toEqual([B])
+    expect(s).toMatchObject({ index: 0, phase: 'transition', remainingSec: 5 })
+  })
+
+  it('replace with nothing on the last exercise finishes', () => {
+    const s = run(startSession(routineOf([A])), { type: 'replace', items: [] })
+    expect(s.items).toEqual([])
+    expect(s.phase).toBe('finished')
   })
 })
 
