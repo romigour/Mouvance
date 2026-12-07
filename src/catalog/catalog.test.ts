@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CATALOG, getExercise } from './index'
+import { CATALOG, getExercise, findExercise } from './index'
 import { ZONES } from '../domain/zones'
 import type { ExerciseType } from '../domain/types'
 import type { Bone } from '../figure/skeleton'
@@ -100,5 +100,13 @@ describe('catalogue : couverture', () => {
   })
   it('compte au moins 55 exercices', () => {
     expect(CATALOG.length).toBeGreaterThanOrEqual(55)
+  })
+})
+
+describe('findExercise', () => {
+  it('renvoie l’exercice connu et undefined sinon', () => {
+    const first = CATALOG[0]
+    expect(findExercise(first.id)).toBe(first)
+    expect(findExercise('exercice-supprime')).toBeUndefined()
   })
 })

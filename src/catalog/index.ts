@@ -13,3 +13,8 @@ export function getExercise(id: string): Exercise {
   if (!exercise) throw new Error(`Exercice inconnu : ${id}`)
   return exercise
 }
+
+/** Pour les ids relus du stockage. Les ids du catalogue sont permanents : l'historique y fait référence. */
+export function findExercise(id: string): Exercise | undefined {
+  return CATALOG.find((e) => e.id === id)
+}
