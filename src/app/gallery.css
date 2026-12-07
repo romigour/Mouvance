@@ -6,3 +6,7 @@
 .gallery-figure-steps {
   width: 400px;
 }
+svg.gallery-vignette {
+  width: 200px;
+  height: auto;
+}

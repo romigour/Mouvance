@@ -3,6 +3,7 @@ import { AXIS_LABELS, EQUIPMENT_LABELS, KIND_LABELS, ZONE_LABELS, ZONES } from '
 import type { Ambiance, Exercise, ExerciseType, Zone } from '../domain/types'
 import './gallery.css'
 import { Figure } from '../figure/Figure'
+import { TEST_PROTOCOL } from '../catalog/testProtocol'
 
 const TYPES: ExerciseType[] = ['mobility', 'core', 'balance', 'breathing']
 const AMBIANCE_LABELS: Record<Ambiance, string> = { morning: 'Matin', evening: 'Soir' }
@@ -25,6 +26,39 @@ function ExerciseCard({ exercise: e }: { exercise: Exercise }) {
         {e.cues.map((c) => <li key={c}>{c}</li>)}
       </ul>
     </article>
+  )
+}
+
+function TestVignettes() {
+  return (
+    <section>
+      <h2>Vignettes du test</h2>
+      {TEST_PROTOCOL.map((item) => (
+        <article key={item.id} style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginBottom: 16 }}>
+          <h4>{item.name}</h4>
+          <p>
+            <code>{item.id}</code> · {item.instruction}
+          </p>
+          {item.kind === 'choice' ? (
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              {item.options.map((o, i) => (
+                <figure key={o.label} style={{ margin: 0, textAlign: 'center' }}>
+                  <Figure spec={o.figure} mode="still" label={`${item.name}, niveau ${i + 1}`} className="gallery-vignette" />
+                  <figcaption>{i + 1}. {o.label}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div>
+              <Figure spec={item.figure} mode="still" label={item.name} className="gallery-vignette" />
+              <p>
+                Seuils : {item.thresholdsSec.join(' / ')} s{item.bilateral ? ' · chaque côté, on retient le plus faible' : ''}
+              </p>
+            </div>
+          )}
+        </article>
+      ))}
+    </section>
   )
 }
 
@@ -55,6 +89,7 @@ export default function GalleryPage() {
           </section>
         )
       })}
+      <TestVignettes />
     </main>
   )
 }
