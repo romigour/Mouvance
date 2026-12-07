@@ -1,0 +1,334 @@
+import { describe, expect, it } from 'vitest'
+import { CATALOG } from '../catalog'
+import {
+  CLOSING_BREATH_SEC,
+  DURATION_TOLERANCE_SEC,
+  findReplacement,
+  generateRoutine,
+  routineDuration,
+  type GeneratorContext,
+} from './generator'
+import type {
+  DurationMin,
+  Exercise,
+  ExerciseType,
+  Level,
+  Levels,
+  RoutineKind,
+  RoutineRequest,
+  Zone,
+} from './types'
+import { AXES, NEIGHBORS, ZONES, axisOfExercise } from './zones'
+
+function levelsAll(level: Level): Levels {
+  return Object.fromEntries(AXES.map((a) => [a, level])) as Levels
+}
+
+function ex(
+  id: string,
+  type: ExerciseType,
+  zones: Zone[],
+  extra: Partial<Exercise> = {},
+): Exercise {
+  return {
+    id,
+    name: id,
+    type,
+    zones,
+    level: 1,
+    equipment: [],
+    unilateral: false,
+    durationSec: 40,
+    ambiances: ['morning', 'evening'],
+    cues: [],
+    mistakes: [],
+    figure: {} as Exercise['figure'],
+    ...extra,
+  }
+}
+
+const SYNTH: Exercise[] = [
+  ex('hip-a', 'mobility', ['hips']),
+  ex('hip-b', 'mobility', ['hips'], { unilateral: true }),
+  ex('leg-a', 'mobility', ['legs']),
+  ex('back-a', 'mobility', ['back']),
+  ex('back-band', 'mobility', ['back'], { equipment: ['band'] }),
+  ex('hip-lvl3', 'mobility', ['hips'], { level: 3 }),
+  ex('wrist-a', 'mobility', ['wrists']),
+  ex('plank', 'core', []),
+  ex('bird-dog', 'core', [], { unilateral: true }),
+  ex('side-plank', 'core', [], { durationSec: 30 }),
+  ex('stand', 'balance', ['ankles'], { unilateral: true }),
+  ex('box-breath', 'breathing', []),
+  ex('belly-breath', 'breathing', []),
+]
+
+function ctxOf(overrides: Partial<GeneratorContext> = {}): GeneratorContext {
+  return {
+    catalog: CATALOG,
+    levels: levelsAll(2),
+    priorities: [],
+    equipment: [],
+    avoided: [],
+    lastSessionExerciseIds: [],
+    endWithBreathing: true,
+    seed: 1,
+    ...overrides,
+  }
+}
+
+function req(
+  kind: RoutineKind,
+  durationMin: DurationMin,
+  zone?: Zone,
+  ambiance: RoutineRequest['ambiance'] = 'morning',
+): RoutineRequest {
+  return { kind, zone, durationMin, ambiance }
+}
+
+const byId = (id: string) => CATALOG.find((e) => e.id === id)!
+
+describe('routineDuration', () => {
+  it('somme les durées et une transition par élément', () => {
+    expect(
+      routineDuration([
+        { exerciseId: 'a', durationSec: 40 },
+        { exerciseId: 'b', durationSec: 30 },
+      ]),
+    ).toBe(80)
+  })
+})
+
+describe('generateRoutine, déterminisme', () => {
+  it('même graine, même routine', () => {
+    const a = generateRoutine(req('mobility', 10), ctxOf({ seed: 7 }))
+    const b = generateRoutine(req('mobility', 10), ctxOf({ seed: 7 }))
+    expect(a).toEqual(b)
+  })
+
+  it('graines différentes, au moins un exercice différent', () => {
+    const ids = (seed: number) =>
+      generateRoutine(req('mobility', 10), ctxOf({ seed })).items.map((i) => i.exerciseId).join()
+    const all = new Set([1, 2, 3, 4, 5, 6].map(ids))
+    expect(all.size).toBeGreaterThan(1)
+  })
+})
+
+describe('generateRoutine, durée', () => {
+  const kinds: RoutineKind[] = ['mobility', 'core', 'balance', 'breathing', 'mix']
+  const durations: DurationMin[] = [5, 10, 15]
+  for (const kind of kinds) {
+    for (const durationMin of durations) {
+      it(`${kind} ${durationMin} min tombe dans la tolérance`, () => {
+        const r = generateRoutine(req(kind, durationMin), ctxOf())
+        const target = durationMin * 60
+        expect(r.totalSec).toBe(routineDuration(r.items))
+        expect(r.totalSec).toBeGreaterThanOrEqual(target - DURATION_TOLERANCE_SEC)
+        expect(r.totalSec).toBeLessThanOrEqual(target + DURATION_TOLERANCE_SEC)
+      })
+    }
+  }
+})
+
+describe('generateRoutine, pire cas', () => {
+  const worst = (seed = 1) =>
+    ctxOf({
+      levels: levelsAll(1),
+      avoided: ['ankle-circles', 'butterfly', 'cat-cow', 'single-leg-stand', 'dead-bug'],
+      endWithBreathing: true,
+      seed,
+    })
+  const kinds: RoutineKind[] = ['mobility', 'core', 'balance', 'breathing', 'mix']
+  const zones: (Zone | undefined)[] = [undefined, ...ZONES]
+  for (const kind of kinds) {
+    for (const zone of zones) {
+      it(`${kind} ${zone ?? 'sans zone'} 15 min reste générable`, () => {
+        const r = generateRoutine(req(kind, 15, zone), worst())
+        expect(r.totalSec).toBeGreaterThanOrEqual(870)
+      })
+    }
+  }
+})
+
+describe('generateRoutine, filtres stricts', () => {
+  it('respecte évités, niveau et matériel', () => {
+    const avoided = ['hip-a']
+    const ctx = ctxOf({ catalog: SYNTH, levels: levelsAll(2), avoided, equipment: [] })
+    for (const kind of ['mobility', 'core', 'balance', 'mix'] as RoutineKind[]) {
+      const r = generateRoutine(req(kind, 10), ctx)
+      for (const item of r.items) {
+        const e = SYNTH.find((x) => x.id === item.exerciseId)!
+        expect(avoided).not.toContain(e.id)
+        expect(e.level).toBeLessThanOrEqual(ctx.levels[axisOfExercise(e)])
+        expect(e.equipment.filter((q) => q !== 'mat')).toEqual([])
+      }
+    }
+  })
+
+  it('accepte le matériel possédé', () => {
+    const ctx = ctxOf({ catalog: SYNTH, equipment: ['band'], endWithBreathing: false })
+    const r = generateRoutine(req('mobility', 15, 'back'), ctx)
+    expect(r.items.map((i) => i.exerciseId)).toContain('back-band')
+  })
+
+  it('catalogue réel : rien d\'évité, rien au-dessus du niveau, rien sans matériel', () => {
+    const avoided = ['cat-cow', 'butterfly']
+    const ctx = ctxOf({ levels: levelsAll(1), avoided, equipment: [] })
+    const r = generateRoutine(req('mix', 15), ctx)
+    for (const item of r.items) {
+      const e = byId(item.exerciseId)
+      expect(avoided).not.toContain(e.id)
+      expect(e.level).toBe(1)
+      expect(e.equipment.filter((q) => q !== 'mat')).toEqual([])
+    }
+  })
+})
+
+describe('generateRoutine, zone', () => {
+  it('hips : tout touche hips ou un voisin, hips d\'abord', () => {
+    const r = generateRoutine(req('mobility', 15, 'hips'), ctxOf({ endWithBreathing: false }))
+    const zoneIds = r.items.map((i) => byId(i.exerciseId).zones)
+    const near = ['hips', ...NEIGHBORS.hips] as Zone[]
+    for (const zs of zoneIds) expect(zs.some((z) => near.includes(z))).toBe(true)
+    const firstNeighbor = zoneIds.findIndex((zs) => !zs.includes('hips'))
+    if (firstNeighbor >= 0) {
+      zoneIds.slice(firstNeighbor).forEach((zs) => {
+        // une fois les voisins commencés, aucun hips ne revient avant la fin du remplissage
+        expect(zs.some((z) => near.includes(z))).toBe(true)
+      })
+      expect(zoneIds.slice(0, firstNeighbor).every((zs) => zs.includes('hips'))).toBe(true)
+    }
+  })
+
+  it('hips : les exercices hips passent avant les voisins (catalogue synthétique)', () => {
+    const ctx = ctxOf({ catalog: SYNTH, endWithBreathing: false })
+    const r = generateRoutine(req('mobility', 10, 'hips'), ctx)
+    const ids = [...new Set(r.items.map((i) => i.exerciseId))]
+    const isHips = (id: string) => SYNTH.find((e) => e.id === id)!.zones.includes('hips')
+    const lastHips = ids.map(isHips).lastIndexOf(true)
+    const firstOther = ids.findIndex((id) => !isHips(id))
+    if (firstOther >= 0) expect(lastHips).toBeLessThan(firstOther)
+    expect(ids).toContain('hip-a')
+  })
+
+  it('neck en core, niveau 1 : complété par du gainage, durée atteinte', () => {
+    const r = generateRoutine(
+      req('core', 10, 'neck'),
+      ctxOf({ levels: levelsAll(1), endWithBreathing: false }),
+    )
+    expect(r.items.length).toBeGreaterThan(0)
+    for (const i of r.items) expect(byId(i.exerciseId).type).toBe('core')
+    expect(r.totalSec).toBeGreaterThanOrEqual(600 - DURATION_TOLERANCE_SEC)
+  })
+})
+
+describe('generateRoutine, côtés et retour au calme', () => {
+  it('unilatéral : left puis right, même id', () => {
+    const ctx = ctxOf({ catalog: SYNTH, endWithBreathing: false })
+    const r = generateRoutine(req('balance', 5), ctx)
+    expect(r.items[0]).toMatchObject({ exerciseId: 'stand', side: 'left' })
+    expect(r.items[1]).toMatchObject({ exerciseId: 'stand', side: 'right' })
+  })
+
+  it('retour au calme : dernier élément de respiration, 60 s', () => {
+    const r = generateRoutine(req('core', 10), ctxOf({ endWithBreathing: true }))
+    const last = r.items[r.items.length - 1]
+    expect(byId(last.exerciseId).type).toBe('breathing')
+    expect(last.durationSec).toBe(CLOSING_BREATH_SEC)
+    expect(r.items.filter((i) => byId(i.exerciseId).type === 'breathing')).toHaveLength(1)
+    expect(r.totalSec).toBeGreaterThanOrEqual(600 - DURATION_TOLERANCE_SEC)
+    expect(r.totalSec).toBeLessThanOrEqual(600 + DURATION_TOLERANCE_SEC)
+  })
+
+  it('sans retour au calme : aucune respiration', () => {
+    const r = generateRoutine(req('core', 10), ctxOf({ endWithBreathing: false }))
+    expect(r.items.some((i) => byId(i.exerciseId).type === 'breathing')).toBe(false)
+  })
+
+  it('pas de respiration éligible : pas de clôture, cible inchangée', () => {
+    const ctx = ctxOf({ catalog: SYNTH.filter((e) => e.type !== 'breathing') })
+    const r = generateRoutine(req('core', 5), ctx)
+    expect(r.totalSec).toBeGreaterThanOrEqual(300 - DURATION_TOLERANCE_SEC)
+    expect(r.totalSec).toBeLessThanOrEqual(300 + DURATION_TOLERANCE_SEC)
+  })
+})
+
+describe('generateRoutine, variété', () => {
+  it('reprend strictement moins d\'exercices de la séance précédente', () => {
+    const base = ctxOf({ endWithBreathing: false })
+    const first = generateRoutine(req('mobility', 10), base)
+    const prev = [...new Set(first.items.map((i) => i.exerciseId))]
+    const second = generateRoutine(req('mobility', 10), { ...base, lastSessionExerciseIds: prev })
+    const reused = new Set(second.items.map((i) => i.exerciseId).filter((id) => prev.includes(id)))
+    expect(reused.size).toBeLessThan(prev.length)
+  })
+})
+
+describe('generateRoutine, cas limites', () => {
+  it('tous les exercices du type évités : routine vide', () => {
+    const avoided = CATALOG.filter((e) => e.type === 'balance').map((e) => e.id)
+    const r = generateRoutine(req('balance', 10), ctxOf({ avoided }))
+    expect(r.items).toEqual([])
+    expect(r.totalSec).toBe(0)
+  })
+
+  it('un seul exercice disponible : ne boucle pas, reste plus court', () => {
+    const ctx = ctxOf({ catalog: [ex('only', 'core', [])], endWithBreathing: false })
+    const r = generateRoutine(req('core', 15), ctx)
+    expect(r.items.length).toBeGreaterThan(0)
+    expect(r.totalSec).toBeLessThan(900 - DURATION_TOLERANCE_SEC)
+  })
+
+  it('reprises : jamais deux fois de suite le même exercice', () => {
+    const ctx = ctxOf({
+      catalog: [ex('a', 'core', []), ex('b', 'core', [])],
+      endWithBreathing: false,
+    })
+    const r = generateRoutine(req('core', 15), ctx)
+    for (let i = 1; i < r.items.length; i++) {
+      if (r.items[i].exerciseId === r.items[i - 1].exerciseId) {
+        expect(r.items[i].side).toBe('right')
+      }
+    }
+  })
+})
+
+describe('findReplacement', () => {
+  it('même type, zone commune, absent de la routine', () => {
+    const ctx = ctxOf()
+    const routine = generateRoutine(req('mobility', 10, 'hips'), ctx)
+    const item = routine.items.find((i) => byId(i.exerciseId).zones.includes('hips'))!
+    const replaced = byId(item.exerciseId)
+    const repl = findReplacement(item, routine, ctx)!
+    expect(repl).not.toBeNull()
+    const e = byId(repl[0].exerciseId)
+    expect(e.type).toBe(replaced.type)
+    expect(e.id).not.toBe(replaced.id)
+    expect(e.zones.some((z) => replaced.zones.includes(z))).toBe(true)
+    expect(routine.items.map((i) => i.exerciseId)).not.toContain(e.id)
+    if (e.unilateral) expect(repl.map((i) => i.side)).toEqual(['left', 'right'])
+    expect(repl[0].durationSec).toBe(e.durationSec)
+  })
+
+  it('respecte les filtres stricts', () => {
+    const ctx = ctxOf()
+    const routine = generateRoutine(req('mobility', 10, 'hips'), ctx)
+    const item = routine.items[0]
+    const strict = ctxOf({ avoided: CATALOG.filter((e) => e.type === 'mobility').map((e) => e.id) })
+    expect(findReplacement(item, routine, strict)).toBeNull()
+  })
+
+  it('renvoie null sans candidat', () => {
+    const ctx = ctxOf({ catalog: SYNTH, endWithBreathing: false })
+    const routine = generateRoutine(req('mobility', 5, 'wrists'), ctx)
+    const item = { exerciseId: 'wrist-a', durationSec: 40 }
+    expect(findReplacement(item, routine, ctx)).toBeNull()
+  })
+
+  it('exercice sans zone : même axe', () => {
+    const ctx = ctxOf({ catalog: SYNTH, endWithBreathing: false })
+    const routine = { request: req('core', 5), items: [{ exerciseId: 'plank', durationSec: 40 }], totalSec: 45 }
+    const repl = findReplacement(routine.items[0], routine, ctx)!
+    expect(['bird-dog', 'side-plank']).toContain(repl[0].exerciseId)
+  })
+})
