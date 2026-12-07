@@ -129,7 +129,9 @@ function lengthenHolds(blocks: Block[], target: number): void {
   const base = blocks.map((b) => b.ex.durationSec)
   const apply = (f: number) =>
     blocks.forEach((b, i) => {
-      b.durationSec = Math.max(base[i], roundTo5(base[i] * f))
+      // plafond arrondi vers le bas : jamais plus de MAX_HOLD_FACTOR fois la durée par défaut
+      const cap = Math.floor((base[i] * MAX_HOLD_FACTOR) / 5) * 5
+      b.durationSec = Math.max(base[i], Math.min(roundTo5(base[i] * f), cap))
     })
 
   const holdSum = blocks.reduce((s, b) => s + (b.ex.unilateral ? 2 : 1) * b.durationSec, 0)
@@ -181,14 +183,23 @@ export function generateRoutine(req: RoutineRequest, ctx: GeneratorContext): Rou
   const blocks: Block[] = []
   const chosen = new Set<string>()
 
-  // Étape 6 : remplissage glouton dans le cercle de la zone.
-  for (const s of candidates) {
-    if (!inCircle(s)) continue
-    if (blocksTotal(blocks) >= lower) break
-    const block = toBlock(s)
-    if (blocksTotal(blocks) + blockCost(block) <= upper) {
-      blocks.push(block)
-      chosen.add(s.ex.id)
+  // Étape 6 : remplissage glouton dans le cercle de la zone. Pour un mix, tour à tour
+  // sur chaque type (le meilleur candidat restant de chacun, les types classés par ce score).
+  const circle = candidates.filter(inCircle)
+  const queues: Scored[][] =
+    req.kind === 'mix'
+      ? types.map((t) => circle.filter((s) => s.ex.type === t))
+      : [circle]
+  while (queues.some((q) => q.length > 0) && blocksTotal(blocks) < lower) {
+    const round = queues.filter((q) => q.length > 0).sort((a, b) => b[0].score - a[0].score)
+    for (const q of round) {
+      if (blocksTotal(blocks) >= lower) break
+      const s = q.shift()!
+      const block = toBlock(s)
+      if (blocksTotal(blocks) + blockCost(block) <= upper) {
+        blocks.push(block)
+        chosen.add(s.ex.id)
+      }
     }
   }
 
@@ -206,7 +217,8 @@ export function generateRoutine(req: RoutineRequest, ctx: GeneratorContext): Rou
     }
   }
 
-  // Les ajouts de l'étape 8 laissent parfois encore un manque : allonger de nouveau les maintiens.
+  // L'étape 8 élargit les zones ; l'ordre de la spec §10 est élargir, allonger, reprendre :
+  // on allonge donc de nouveau les maintiens (depuis les durées par défaut), ce qui limite les reprises.
   if (blocksTotal(blocks) < lower) lengthenHolds(blocks, target)
 
   // Étape 9 : reprendre des exercices déjà choisis, jamais deux fois de suite le même.

@@ -187,17 +187,14 @@ describe('generateRoutine, filtres stricts', () => {
 describe('generateRoutine, zone', () => {
   it('hips : tout touche hips ou un voisin, hips d\'abord', () => {
     const r = generateRoutine(req('mobility', 15, 'hips'), ctxOf({ endWithBreathing: false }))
-    const zoneIds = r.items.map((i) => byId(i.exerciseId).zones)
     const near = ['hips', ...NEIGHBORS.hips] as Zone[]
-    for (const zs of zoneIds) expect(zs.some((z) => near.includes(z))).toBe(true)
-    const firstNeighbor = zoneIds.findIndex((zs) => !zs.includes('hips'))
-    if (firstNeighbor >= 0) {
-      zoneIds.slice(firstNeighbor).forEach((zs) => {
-        // une fois les voisins commencés, aucun hips ne revient avant la fin du remplissage
-        expect(zs.some((z) => near.includes(z))).toBe(true)
-      })
-      expect(zoneIds.slice(0, firstNeighbor).every((zs) => zs.includes('hips'))).toBe(true)
-    }
+    const ids = [...new Set(r.items.map((i) => i.exerciseId))]
+    for (const id of ids) expect(byId(id).zones.some((z) => near.includes(z))).toBe(true)
+    const isHips = (id: string) => byId(id).zones.includes('hips')
+    const lastHips = ids.map(isHips).lastIndexOf(true)
+    const firstOther = ids.findIndex((id) => !isHips(id))
+    expect(lastHips).toBeGreaterThanOrEqual(0)
+    if (firstOther >= 0) expect(lastHips).toBeLessThan(firstOther)
   })
 
   it('hips : les exercices hips passent avant les voisins (catalogue synthétique)', () => {
@@ -220,6 +217,42 @@ describe('generateRoutine, zone', () => {
     for (const i of r.items) expect(byId(i.exerciseId).type).toBe('core')
     expect(r.totalSec).toBeGreaterThanOrEqual(600 - DURATION_TOLERANCE_SEC)
   })
+})
+
+describe('generateRoutine, plafond des maintiens', () => {
+  it('aucune durée au-delà de 1,5 fois la valeur par défaut, arrondie vers le bas', () => {
+    const kinds: RoutineKind[] = ['mobility', 'core', 'balance', 'breathing', 'mix']
+    for (const kind of kinds) {
+      for (const durationMin of [5, 10, 15] as DurationMin[]) {
+        for (const level of [1, 2] as Level[]) {
+          const r = generateRoutine(
+            req(kind, durationMin),
+            ctxOf({ levels: levelsAll(level), endWithBreathing: false }),
+          )
+          for (const i of r.items) {
+            const cap = Math.floor((byId(i.exerciseId).durationSec * 1.5) / 5) * 5
+            expect(i.durationSec).toBeLessThanOrEqual(cap)
+          }
+        }
+      }
+    }
+  })
+})
+
+describe('generateRoutine, mix', () => {
+  const typesOf = (durationMin: DurationMin, seed: number) =>
+    new Set(
+      generateRoutine(req('mix', durationMin), ctxOf({ seed })).items
+        .map((i) => byId(i.exerciseId).type)
+        .filter((t) => t !== 'breathing'),
+    )
+  for (const seed of Array.from({ length: 20 }, (_, i) => i + 1)) {
+    it(`seed ${seed} : 3 types à 10 et 15 min, au moins 2 à 5 min`, () => {
+      expect(typesOf(10, seed).size).toBe(3)
+      expect(typesOf(15, seed).size).toBe(3)
+      expect(typesOf(5, seed).size).toBeGreaterThanOrEqual(2)
+    })
+  }
 })
 
 describe('generateRoutine, côtés et retour au calme', () => {
