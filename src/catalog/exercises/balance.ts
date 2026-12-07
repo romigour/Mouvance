@@ -318,7 +318,7 @@ export const BALANCE: Exercise[] = [
     unilateral: true,
     durationSec: 30,
     ambiances: ['morning'],
-    cues: ['Saute léger, vers l’avant', 'Réceptionne-toi genou fléchi', 'Tiens la position sans bouger'],
+    cues: ['Saute léger, vers l’avant', 'Réceptionne-toi genou fléchi', 'Genou dans l’axe du pied'],
     mistakes: ['Atterrir genou tendu', 'Laisser le genou rentrer'],
     easier: { text: 'Monte sur la pointe, chaise à portée', exerciseId: 'single-leg-heel-raise' },
     harder: { text: 'Saute plus loin, tiens 3 secondes' },
