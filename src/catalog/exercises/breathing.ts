@@ -124,7 +124,7 @@ export const BREATHING: Exercise[] = [
     unilateral: false,
     durationSec: 60,
     ambiances: ['morning', 'evening'],
-    cues: ['Inspire 4 s, poumons pleins', 'Garde l’air 4 s, épaules basses', 'Expire 4 s, puis tiens 4 s'],
+    cues: ['Inspire 4 s, poumons pleins', 'Garde l’air 4 s, épaules basses', 'Expire 4 s, puis poumons vides 4 s'],
     mistakes: ['Crisper la gorge pendant la pause', 'Accélérer le rythme'],
     easier: { text: 'Reviens à la cohérence cardiaque', exerciseId: 'coherence' },
     harder: { text: 'Allonge chaque temps à 5 s' },

@@ -198,7 +198,7 @@ export const BALANCE: Exercise[] = [
     unilateral: true,
     durationSec: 30,
     ambiances: ['morning'],
-    cues: ['Monte haut sur la pointe du pied', 'Cheville droite, sans bascule', 'Redescends lentement'],
+    cues: ['Monte haut sur la pointe du pied', 'Cheville stable, sans bascule', 'Redescends lentement'],
     mistakes: ['Faire rouler la cheville', 'Monter trop vite'],
     easier: { text: 'Sur deux pieds, une main sur un mur' },
     harder: { text: 'Saute et réceptionne-toi', exerciseId: 'hop-and-stick' },

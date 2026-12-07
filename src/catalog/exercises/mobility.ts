@@ -833,7 +833,7 @@ export const MOBILITY: Exercise[] = [
     durationSec: 30,
     ambiances: ['evening'],
     cues: ["Doigts vers les genoux", "Recule doucement les hanches", "Reste léger, sans forcer"],
-    mistakes: ["Reculer trop vite", "Forcer si ça tire"],
+    mistakes: ["Reculer trop vite", "Forcer si ça pince"],
     easier: { text: 'Reviens aux bascules des poignets', exerciseId: 'wrist-rocks' },
     harder: { text: 'Garde 5 s en position reculée' },
     figure: {
