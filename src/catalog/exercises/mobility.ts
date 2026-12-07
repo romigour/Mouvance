@@ -161,6 +161,99 @@ const PIKE: PoseAngles = {
 const pike1 = pose(PIKE)
 const pike2 = pose({ ...PIKE, torso: -30, upperArmNear: 25, forearmNear: 20, upperArmFar: 30, forearmFar: 25 })
 
+// À quatre pattes : mains sous les épaules, genoux sous les hanches (base du chat-vache, de l'aiguille, des poignets).
+const FOURS = {
+  hipX: 72, upperArmNear: 90, forearmNear: 90, upperArmFar: 92, forearmFar: 90,
+  thighNear: 90, shinNear: 180, footNear: 160, thighFar: 92, shinFar: 180, footFar: 155,
+}
+// Chat-vache : dos rond, tête basse, bassin enroulé, puis dos creusé, tête haute.
+const cat1 = pose({ ...FOURS, torso: -4, head: 72, thighNear: 98, thighFar: 100 })
+const cat2 = pose({ ...FOURS, torso: -18, head: -50, thighNear: 82, thighFar: 84 })
+
+// Enfiler l'aiguille : bras ouvert vers le plafond, puis glissé sous la poitrine, épaule vers le sol.
+const needle1 = pose({ ...FOURS, torso: -10, upperArmNear: -85, forearmNear: -80 })
+const needle2 = pose({
+  ...FOURS, torso: 8, head: 30, upperArmNear: 105, forearmNear: 170, upperArmFar: 65, forearmFar: 20,
+})
+
+// Posture de l'enfant : assis sur les talons, puis le buste se dépose vers l'avant, bras tendus.
+const CHILD: PoseAngles = {
+  hipX: 55, torso: -80, upperArmNear: 85, forearmNear: 75, upperArmFar: 88, forearmFar: 78,
+  thighNear: 14, shinNear: 185, footNear: 170, thighFar: 16, shinFar: 185, footFar: 170,
+}
+const child1 = pose(CHILD)
+const child2 = pose({
+  ...CHILD, torso: 6, head: 25, upperArmNear: 18, forearmNear: 6, upperArmFar: 20, forearmFar: 8, thighNear: 10, thighFar: 12,
+})
+
+// Cobra (sur les avant-bras) : allongé sur le ventre, tête à droite, le buste se soulève.
+const PRONE = {
+  hipX: 55, hipY: 176, thighNear: 180, shinNear: 180, footNear: 180, thighFar: 180, shinFar: 180, footFar: 180,
+}
+const cobra1 = pose({
+  ...PRONE, torso: -8, upperArmNear: 150, forearmNear: 0, upperArmFar: 152, forearmFar: 0,
+})
+const cobra2 = pose({
+  ...PRONE, torso: -38, head: -50, upperArmNear: 100, forearmNear: 10, upperArmFar: 102, forearmFar: 10,
+})
+
+// Livre ouvert : sur le dos (tête à gauche), genoux pliés ; le bras du dessus s'ouvre vers l'arrière.
+const SUPINE_KNEES = {
+  ...LYING, thighNear: -60, shinNear: 60, footNear: 0, thighFar: -62, shinFar: 58, footFar: 0,
+}
+const book1 = pose({ ...SUPINE_KNEES, upperArmNear: -90, forearmNear: -90, upperArmFar: -88, forearmFar: -90 })
+const book2 = pose({ ...SUPINE_KNEES, upperArmNear: -150, forearmNear: 170, upperArmFar: -88, forearmFar: -90 })
+
+// Anges au sol : bras le long du corps, qui montent puis glissent au-dessus de la tête.
+const ANGELS = { ...SUPINE_KNEES }
+const angels1 = pose({ ...ANGELS, upperArmNear: 5, forearmNear: 0, upperArmFar: 8, forearmFar: 0 })
+const angels2 = pose({ ...ANGELS, upperArmNear: -90, forearmNear: -90, upperArmFar: -92, forearmFar: -90 })
+const angels3 = pose({ ...ANGELS, upperArmNear: 175, forearmNear: 180, upperArmFar: 172, forearmFar: 180 })
+
+// Bras croisé (vu de face) : le bras tendu passe devant la poitrine, l'autre main le plaque.
+const CROSS: PoseAngles = {
+  hipX: 100, torso: -90, hipWidth: 10, shoulderWidth: 30,
+  upperArmNear: 20, forearmNear: 15, upperArmFar: 100, forearmFar: -83,
+  ...LEGS_STRAIGHT,
+}
+const cross1 = pose(CROSS)
+const cross2 = pose({ ...CROSS, upperArmNear: 5, forearmNear: -5 })
+
+// Posture du chiot : hanches au-dessus des genoux, mains qui avancent, poitrine qui descend.
+const PUPPY: PoseAngles = {
+  hipX: 62, torso: 0, head: 25, upperArmNear: 70, forearmNear: 50, upperArmFar: 72, forearmFar: 52,
+  thighNear: 90, shinNear: 180, footNear: 160, thighFar: 92, shinFar: 180, footFar: 155,
+}
+const puppy1 = pose(PUPPY)
+const puppy2 = pose({
+  ...PUPPY, torso: 35, head: 55, upperArmNear: 22, forearmNear: 10, upperArmFar: 24, forearmFar: 12,
+})
+
+// Passage de bâton : bras tendus, du bas devant soi, au-dessus de la tête, puis derrière.
+const STICK: PoseAngles = {
+  hipX: 100, torso: -90, upperArmNear: 80, forearmNear: 80, upperArmFar: 82, forearmFar: 82,
+  ...LEGS_STRAIGHT,
+}
+const stick1 = pose(STICK)
+const stick2 = pose({ ...STICK, upperArmNear: -90, forearmNear: -90, upperArmFar: -92, forearmFar: -92 })
+const stick3 = pose({ ...STICK, upperArmNear: -160, forearmNear: -160, upperArmFar: -162, forearmFar: -162 })
+
+// Poignets, à quatre pattes : on bascule le poids d'avant en arrière sur les mains.
+const wrist1 = pose({ ...FOURS, hipX: 52, torso: -10, upperArmNear: 78, forearmNear: 76, upperArmFar: 80, forearmFar: 78 })
+const wrist2 = pose({ ...FOURS, hipX: 90, torso: -10, upperArmNear: 105, forearmNear: 108, upperArmFar: 106, forearmFar: 109 })
+// Poignets retournés : doigts vers les genoux, on recule doucement les hanches.
+const reverse1 = pose({ ...FOURS, hipX: 74, torso: -10, upperArmNear: 92, forearmNear: 95, upperArmFar: 94, forearmFar: 96 })
+const reverse2 = pose({ ...FOURS, hipX: 57, torso: -10, upperArmNear: 78, forearmNear: 72, upperArmFar: 80, forearmFar: 74 })
+
+// Inclinaison du cou (vue de face) : l'oreille vers l'épaule, la main du côté incliné guide doucement.
+const NECK: PoseAngles = {
+  hipX: 100, torso: -90, hipWidth: 10, shoulderWidth: 30,
+  upperArmNear: 100, forearmNear: 95, upperArmFar: 85, forearmFar: 90,
+  ...LEGS_STRAIGHT,
+}
+const neck1 = pose(NECK)
+const neck2 = pose({ ...NECK, head: -62, upperArmFar: -20, forearmFar: -150 })
+
 export const MOBILITY: Exercise[] = [
   {
     id: 'low-lunge',
@@ -527,6 +620,246 @@ export const MOBILITY: Exercise[] = [
       view: 'side',
       keyframes: [pike1, pike2],
       targets: [{ bone: 'thighNear', from: 0.2, to: 1 }],
+    },
+  },
+  {
+    id: 'cat-cow',
+    name: "Chat-vache",
+    type: 'mobility',
+    zones: ['back'],
+    level: 1,
+    equipment: [],
+    unilateral: false,
+    durationSec: 40,
+    ambiances: ['morning'],
+    cues: ["Mains sous les épaules", "Arrondis, puis creuse le dos", "Suis le mouvement avec la tête"],
+    mistakes: ["Aller trop vite", "Bloquer les coudes"],
+    easier: { text: 'Petite amplitude, très doucement' },
+    harder: { text: 'Quatre secondes par mouvement' },
+    figure: {
+      view: 'side',
+      keyframes: [cat1, cat2],
+      targets: [{ bone: 'torso' }],
+    },
+  },
+  {
+    id: 'thread-the-needle',
+    name: "Enfiler l'aiguille",
+    type: 'mobility',
+    zones: ['back', 'shoulders'],
+    level: 1,
+    equipment: [],
+    unilateral: true,
+    durationSec: 30,
+    ambiances: ['morning', 'evening'],
+    cues: ["Hanches au-dessus des genoux", "Glisse le bras sous la poitrine", "Épaule et joue vers le sol"],
+    mistakes: ["Reculer les fesses", "Retenir sa respiration"],
+    easier: { text: 'Reviens au livre ouvert', exerciseId: 'open-book' },
+    harder: { text: 'Tends l’autre bras loin devant' },
+    figure: {
+      view: 'side',
+      keyframes: [needle1, needle2],
+      targets: [{ bone: 'torso' }, { bone: 'upperArmNear' }],
+    },
+  },
+  {
+    id: 'child-pose',
+    name: "Posture de l'enfant",
+    type: 'mobility',
+    zones: ['back'],
+    level: 1,
+    equipment: [],
+    unilateral: false,
+    durationSec: 45,
+    ambiances: ['evening'],
+    cues: ["Fesses vers les talons", "Bras tendus devant toi", "Respire dans le bas du dos"],
+    mistakes: ["Décoller les fesses", "Forcer sur les genoux"],
+    easier: { text: 'Un coussin sous les fesses' },
+    harder: { text: 'Passe à la posture du chiot', exerciseId: 'puppy-pose' },
+    figure: {
+      view: 'side',
+      keyframes: [child1, child2],
+      targets: [{ bone: 'torso' }],
+    },
+  },
+  {
+    id: 'cobra',
+    name: "Cobra",
+    type: 'mobility',
+    zones: ['back'],
+    level: 2,
+    equipment: [],
+    unilateral: false,
+    durationSec: 30,
+    ambiances: ['morning', 'evening'],
+    cues: ["Bassin et jambes au sol", "Pousse le sol, épaules basses", "Regarde droit devant"],
+    mistakes: ["Hausser les épaules", "Cambrer le bas du dos"],
+    easier: { text: 'Monte moins haut, coudes sous épaules' },
+    harder: { text: 'Tends un peu plus les bras' },
+    figure: {
+      view: 'side',
+      keyframes: [cobra1, cobra2],
+      targets: [{ bone: 'torso' }],
+    },
+  },
+  {
+    id: 'open-book',
+    name: "Livre ouvert",
+    type: 'mobility',
+    zones: ['back'],
+    level: 1,
+    equipment: [],
+    unilateral: true,
+    durationSec: 30,
+    ambiances: ['morning', 'evening'],
+    cues: ["Genoux pliés, bien joints", "Ouvre le bras, suis la main", "Respire en ouvrant"],
+    mistakes: ["Écarter les genoux", "Forcer l’épaule vers le sol"],
+    easier: { text: 'Un coussin entre les genoux' },
+    harder: { text: 'Passe à l’aiguille à quatre pattes', exerciseId: 'thread-the-needle' },
+    figure: {
+      view: 'side',
+      keyframes: [book1, book2],
+      targets: [{ bone: 'torso' }],
+    },
+  },
+  {
+    id: 'floor-angels',
+    name: "Anges au sol",
+    type: 'mobility',
+    zones: ['shoulders', 'back'],
+    level: 2,
+    equipment: [],
+    unilateral: false,
+    durationSec: 40,
+    ambiances: ['morning'],
+    cues: ["Bas du dos plaqué au sol", "Glisse les bras au sol", "Bras et mains vers le sol"],
+    mistakes: ["Cambrer le bas du dos", "Laisser les bras décoller"],
+    easier: { text: 'Reste sur une plus petite amplitude' },
+    harder: { text: 'Tends les jambes au sol' },
+    figure: {
+      view: 'side',
+      keyframes: [angels1, angels2, angels3],
+      targets: [{ bone: 'upperArmNear' }, { bone: 'upperArmFar' }, { bone: 'torso' }],
+    },
+  },
+  {
+    id: 'cross-body-shoulder',
+    name: "Épaule, bras croisé",
+    type: 'mobility',
+    zones: ['shoulders'],
+    level: 1,
+    equipment: [],
+    unilateral: true,
+    durationSec: 30,
+    ambiances: ['evening'],
+    cues: ["Bras tendu en travers de la poitrine", "Plaque-le avec l’autre main", "Épaules basses"],
+    mistakes: ["Tirer sur le coude", "Tourner le buste"],
+    easier: { text: 'Plie un peu le coude' },
+    harder: { text: 'Rapproche le bras de la poitrine' },
+    figure: {
+      view: 'front',
+      keyframes: [cross1, cross2],
+      targets: [{ bone: 'upperArmNear' }, { bone: 'forearmNear', from: 0, to: 0.5 }],
+    },
+  },
+  {
+    id: 'puppy-pose',
+    name: "Posture du chiot",
+    type: 'mobility',
+    zones: ['shoulders', 'back'],
+    level: 2,
+    equipment: [],
+    unilateral: false,
+    durationSec: 40,
+    ambiances: ['evening'],
+    cues: ["Hanches au-dessus des genoux", "Avance les mains, poitrine au sol", "Front ou menton vers le sol"],
+    mistakes: ["Reculer les hanches", "Cambrer trop le dos"],
+    easier: { text: 'Reviens à la posture de l’enfant', exerciseId: 'child-pose' },
+    harder: { text: 'Pose le front, bras tendus' },
+    figure: {
+      view: 'side',
+      keyframes: [puppy1, puppy2],
+      targets: [{ bone: 'torso' }, { bone: 'upperArmNear' }],
+    },
+  },
+  {
+    id: 'stick-pass-through',
+    name: "Passage de bâton",
+    type: 'mobility',
+    zones: ['shoulders'],
+    level: 2,
+    equipment: ['stick'],
+    unilateral: false,
+    durationSec: 30,
+    ambiances: ['morning'],
+    cues: ["Bâton tenu large, bras tendus", "Passe-le au-dessus de la tête", "Sans cambrer le dos"],
+    mistakes: ["Plier les coudes", "Cambrer le bas du dos"],
+    easier: { text: 'Écarte davantage les mains' },
+    harder: { text: 'Rapproche les mains peu à peu' },
+    figure: {
+      view: 'side',
+      keyframes: [stick1, stick2, stick3],
+      targets: [{ bone: 'upperArmNear' }, { bone: 'forearmNear' }],
+    },
+  },
+  {
+    id: 'wrist-rocks',
+    name: "Bascule des poignets",
+    type: 'mobility',
+    zones: ['wrists'],
+    level: 1,
+    equipment: [],
+    unilateral: false,
+    durationSec: 30,
+    ambiances: ['morning'],
+    cues: ["Mains à plat, doigts devant", "Balance le poids d’avant en arrière", "Reste souple, sans à-coup"],
+    mistakes: ["Décoller la paume", "Forcer si ça pince"],
+    easier: { text: 'Avant-bras au sol' },
+    harder: { text: 'Passe aux poignets retournés', exerciseId: 'reverse-wrist' },
+    figure: {
+      view: 'side',
+      keyframes: [wrist1, wrist2],
+      targets: [{ bone: 'forearmNear', from: 0.6, to: 1 }, { bone: 'forearmFar', from: 0.6, to: 1 }],
+    },
+  },
+  {
+    id: 'reverse-wrist',
+    name: "Dos des mains au sol",
+    type: 'mobility',
+    zones: ['wrists'],
+    level: 2,
+    equipment: [],
+    unilateral: false,
+    durationSec: 30,
+    ambiances: ['evening'],
+    cues: ["Doigts vers les genoux", "Recule doucement les hanches", "Reste léger, sans forcer"],
+    mistakes: ["Reculer trop vite", "Forcer si ça tire"],
+    easier: { text: 'Reviens aux bascules des poignets', exerciseId: 'wrist-rocks' },
+    harder: { text: 'Garde 5 s en position reculée' },
+    figure: {
+      view: 'side',
+      keyframes: [reverse1, reverse2],
+      targets: [{ bone: 'forearmNear', from: 0.6, to: 1 }, { bone: 'forearmFar', from: 0.6, to: 1 }],
+    },
+  },
+  {
+    id: 'neck-side-stretch',
+    name: "Inclinaison du cou",
+    type: 'mobility',
+    zones: ['neck'],
+    level: 1,
+    equipment: [],
+    unilateral: true,
+    durationSec: 30,
+    ambiances: ['evening'],
+    cues: ["Oreille vers l’épaule", "Épaule opposée bien basse", "Main légère, sans tirer"],
+    mistakes: ["Hausser l’épaule", "Tirer fort sur la tête"],
+    easier: { text: 'Sans la main sur la tête' },
+    harder: { text: 'Baisse un peu le menton' },
+    figure: {
+      view: 'front',
+      keyframes: [neck1, neck2],
+      targets: [{ bone: 'shoulders', from: 0, to: 0.5 }],
     },
   },
 ]
