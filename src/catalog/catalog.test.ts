@@ -86,8 +86,8 @@ describe('getExercise', () => {
   })
 })
 
-// Activé à la Tâche 10, quand le catalogue est complet.
-describe.skip('catalogue : couverture', () => {
+// Couverture : une souplesse de niveau 1 par zone, un niveau 1 sans matériel par type, au moins 55 exercices.
+describe('catalogue : couverture', () => {
   it('a un exercice de souplesse de niveau 1 par zone', () => {
     for (const z of ZONES) {
       expect(CATALOG.some((e) => e.type === 'mobility' && e.level === 1 && e.zones.includes(z))).toBe(true)
