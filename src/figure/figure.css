@@ -1,0 +1,28 @@
+.fig {
+  --fig-body: #3f7fae;
+  --fig-body-far: #8db6d6;
+  --fig-target: #ff6b4a;
+  --fig-ground: #d1d5dc;
+  --fig-muted: #9aa3ae;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fig path,
+.fig line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fig-ground { stroke: var(--fig-ground); stroke-width: 3; }
+.fig-body { stroke: var(--fig-body); stroke-width: 13; }
+.fig-far { stroke: var(--fig-body-far); stroke-width: 13; }
+.fig-head { fill: var(--fig-body); stroke: none; }
+.fig-target { stroke: var(--fig-target); stroke-width: 13; }
+.fig-arrow { stroke: var(--fig-target); stroke-width: 4; }
+.fig-step-arrow { stroke: var(--fig-muted); stroke-width: 4; }
+.fig-marker-target path { fill: var(--fig-target); stroke: none; }
+.fig-marker-muted path { fill: var(--fig-muted); stroke: none; }
+.fig-caption { fill: var(--fig-muted); font-size: 12px; font-family: inherit; }
