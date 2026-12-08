@@ -15,7 +15,7 @@
 }
 .btn--primary {
   background: var(--c-action);
-  color: #fff;
+  color: var(--c-surface);
 }
 .btn--secondary {
   background: var(--c-surface);
@@ -24,7 +24,7 @@
 }
 .btn--ink {
   background: var(--c-texte);
-  color: #fff;
+  color: var(--c-surface);
 }
 .btn:disabled {
   opacity: 0.5;
