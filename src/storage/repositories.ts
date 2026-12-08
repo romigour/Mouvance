@@ -25,6 +25,8 @@ export interface TestResultRepository {
 
 export interface SessionRepository {
   add(s: SessionRecord): Promise<number>
+  /** Insère quand `s.id` est absent, remplace sinon. Rend l'id. */
+  save(s: SessionRecord): Promise<number>
   /** Par date croissante. */
   list(): Promise<SessionRecord[]>
   lastOfKind(kind: RoutineKind): Promise<SessionRecord | undefined>
@@ -32,7 +34,9 @@ export interface SessionRepository {
 
 export interface AvoidedRepository {
   list(): Promise<string[]>
-  add(id: string): Promise<void>
+  get(id: string): Promise<{ exerciseId: string; since?: string } | undefined>
+  /** `since` (date ISO) remplace toute date précédente. */
+  add(id: string, since?: string): Promise<void>
   remove(id: string): Promise<void>
 }
 
@@ -75,6 +79,7 @@ export function createDexieRepositories(db: MouvanceDB = new MouvanceDB()): Repo
     },
     sessions: {
       add: (s) => db.sessions.add({ ...s }),
+      save: (s) => db.sessions.put({ ...s }),
       list: () => db.sessions.orderBy('date').toArray(),
       async lastOfKind(kind) {
         const rows = await db.sessions.where('kind').equals(kind).sortBy('date')
@@ -86,8 +91,9 @@ export function createDexieRepositories(db: MouvanceDB = new MouvanceDB()): Repo
         const rows = await db.avoided.toArray()
         return rows.map((r) => r.exerciseId).sort()
       },
-      async add(id) {
-        await db.avoided.put({ exerciseId: id })
+      get: (id) => db.avoided.get(id),
+      async add(id, since) {
+        await db.avoided.put(since === undefined ? { exerciseId: id } : { exerciseId: id, since })
       },
       async remove(id) {
         await db.avoided.delete(id)
