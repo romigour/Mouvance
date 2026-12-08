@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { HashRouter, Route, Routes } from 'react-router'
+import ExercisesPage from '../screens/exercises/ExercisesPage'
+import ExerciseSheetPage from '../screens/exercises/ExerciseSheetPage'
 import OnboardingPage from '../screens/onboarding/OnboardingPage'
 import PlanPage from '../screens/plan/PlanPage'
 import { Placeholder } from '../screens/Placeholder'
@@ -30,11 +32,11 @@ export default function App() {
         <Route element={<TabLayout />}>
           <Route path="/" element={guard(<TodayPage />)} />
           <Route path="/plan" element={guard(<PlanPage />)} />
-          <Route path="/exercices" element={guarded('Exercices')} />
+          <Route path="/exercices" element={guard(<ExercisesPage />)} />
           <Route path="/progres" element={guarded('Progrès')} />
         </Route>
         <Route element={<PushedLayout />}>
-          <Route path="/exercices/:id" element={guarded('Exercice')} />
+          <Route path="/exercices/:id" element={guard(<ExerciseSheetPage />)} />
           <Route path="/routine" element={guard(<OtherRoutinePage />)} />
           <Route path="/seance" element={guard(<SessionPage />)} />
           <Route path="/seance/fin" element={guard(<SessionEndPage />)} />
