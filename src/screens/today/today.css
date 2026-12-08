@@ -172,6 +172,31 @@
   background: var(--c-sol);
 }
 .week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 12px;
   line-height: 16px;
+}
+.week-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.week-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+}
+.week-swatch.week-mark--done {
+  background: var(--c-action);
+}
+.week-swatch--rest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

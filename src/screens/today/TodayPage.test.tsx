@@ -126,7 +126,9 @@ describe('TodayPage', () => {
     const today = screen.getByLabelText("Mercredi, aujourd'hui : prévue, 10 minutes")
     expect(today).toHaveTextContent("10'")
     expect(screen.getByLabelText('Jeudi : repos')).toBeInTheDocument()
-    expect(screen.getByText('Faite · Prévue · Manquée · Repos')).toBeInTheDocument()
+    for (const word of ['Faite', 'Prévue', 'Manquée', 'Repos']) {
+      expect(screen.getByText(word)).toBeInTheDocument()
+    }
   })
 
   it('« Commencer » ouvre la séance avec la graine du jour', async () => {

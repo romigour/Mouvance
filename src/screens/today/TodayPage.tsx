@@ -142,7 +142,26 @@ export default function TodayPage() {
             </p>
           </div>
           <WeekStrip days={week} todayWeekday={todayWeekday} />
-          <p className="t-secondaire week-legend">Faite · Prévue · Manquée · Repos</p>
+          <ul className="t-secondaire week-legend">
+            <li>
+              <span className="week-mark week-mark--done week-swatch" aria-hidden="true" />
+              Faite
+            </li>
+            <li>
+              <span className="week-mark week-mark--planned week-swatch" aria-hidden="true" />
+              Prévue
+            </li>
+            <li>
+              <span className="week-mark week-mark--missed week-swatch" aria-hidden="true" />
+              Manquée
+            </li>
+            <li>
+              <span className="week-swatch week-swatch--rest" aria-hidden="true">
+                <span className="week-dot" />
+              </span>
+              Repos
+            </li>
+          </ul>
         </section>
 
         {hasResult && isTestDue(results, now) && (

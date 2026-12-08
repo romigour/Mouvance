@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { equipmentText, exerciseCount, routineEquipment, sessionPath } from '../../app/routine'
 import { useRoutine } from '../../app/useRoutine'
@@ -7,17 +8,45 @@ import type { Ambiance, DurationMin, RoutineKind, RoutineRequest, Zone } from '.
 import { KIND_LABELS, ZONES, ZONE_LABELS } from '../../domain/zones'
 import { unlockAudio } from '../../session/sharedAudio'
 import { Button } from '../../ui/Button'
-import { Chip } from '../../ui/Chip'
-import { IconPlay } from '../../ui/icons'
+import { IconCheck, IconMoon, IconPlay, IconSun } from '../../ui/icons'
 import { TopBar } from '../../ui/TopBar'
 import './routine.css'
 
 const KINDS: RoutineKind[] = ['mobility', 'core', 'balance', 'breathing', 'mix']
 const DURATIONS: DurationMin[] = [5, 10, 15]
-const AMBIANCES: { value: Ambiance; label: string }[] = [
-  { value: 'morning', label: 'Matin dynamique' },
-  { value: 'evening', label: 'Soir calme' },
+const AMBIANCES: { value: Ambiance; label: string; title: string; hint: string; icon: ReactNode }[] = [
+  { value: 'morning', label: 'Matin dynamique', title: 'Matin', hint: 'dynamique', icon: <IconSun /> },
+  { value: 'evening', label: 'Soir calme', title: 'Soir', hint: 'calme', icon: <IconMoon size={22} /> },
 ]
+
+function Tile({
+  selected,
+  onClick,
+  variant,
+  label,
+  wide,
+  children,
+}: {
+  selected: boolean
+  onClick: () => void
+  variant: 'tile' | 'pill' | 'ambiance'
+  label?: string
+  wide?: boolean
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className={`tile tile--${variant}${wide ? ' tile--wide' : ''}`}
+      aria-pressed={selected}
+      aria-label={label}
+      onClick={onClick}
+    >
+      {selected && variant !== 'ambiance' && <IconCheck size={variant === 'tile' ? 18 : 16} />}
+      {children}
+    </button>
+  )
+}
 
 export default function OtherRoutinePage() {
   const navigate = useNavigate()
@@ -41,16 +70,16 @@ export default function OtherRoutinePage() {
   }
 
   return (
-    <>
+    <div className="other-page">
       <TopBar title="Autre routine" back={{ to: '/' }} />
       <div className="other">
         <section>
           <h2 className="t-etiquette other-title">Type</h2>
-          <div className="other-chips">
+          <div className="other-grid other-grid--2">
             {KINDS.map((k) => (
-              <Chip key={k} selected={kind === k} onClick={() => chooseKind(k)}>
+              <Tile key={k} variant="tile" wide={k === 'mix'} selected={kind === k} onClick={() => chooseKind(k)}>
                 {k === 'mix' ? 'Mix · plusieurs types' : KIND_LABELS[k]}
-              </Chip>
+              </Tile>
             ))}
           </div>
         </section>
@@ -58,34 +87,44 @@ export default function OtherRoutinePage() {
           <section>
             <h2 className="t-etiquette other-title">Zone (facultative)</h2>
             <div className="other-chips">
-              <Chip selected={zone === undefined} onClick={() => setZone(undefined)}>
+              <Tile variant="pill" selected={zone === undefined} onClick={() => setZone(undefined)}>
                 Toutes
-              </Chip>
+              </Tile>
               {ZONES.map((z) => (
-                <Chip key={z} selected={zone === z} onClick={() => setZone(z)}>
+                <Tile key={z} variant="pill" selected={zone === z} onClick={() => setZone(z)}>
                   {ZONE_LABELS[z]}
-                </Chip>
+                </Tile>
               ))}
             </div>
           </section>
         )}
         <section>
           <h2 className="t-etiquette other-title">Durée</h2>
-          <div className="other-chips">
+          <div className="other-grid other-grid--3">
             {DURATIONS.map((d) => (
-              <Chip key={d} selected={durationMin === d} onClick={() => setDurationMin(d)}>
+              <Tile key={d} variant="tile" selected={durationMin === d} onClick={() => setDurationMin(d)}>
                 {d} min
-              </Chip>
+              </Tile>
             ))}
           </div>
         </section>
         <section>
           <h2 className="t-etiquette other-title">Ambiance (selon l'heure)</h2>
-          <div className="other-chips">
+          <div className="other-grid other-grid--2">
             {AMBIANCES.map((a) => (
-              <Chip key={a.value} selected={ambiance === a.value} onClick={() => setAmbiance(a.value)}>
-                {a.label}
-              </Chip>
+              <Tile
+                key={a.value}
+                variant="ambiance"
+                label={a.label}
+                selected={ambiance === a.value}
+                onClick={() => setAmbiance(a.value)}
+              >
+                {a.icon}
+                <span className="tile-text">
+                  <span className="tile-title">{a.title}</span>
+                  <span className="tile-hint">{a.hint}</span>
+                </span>
+              </Tile>
             ))}
           </div>
         </section>
@@ -100,6 +139,6 @@ export default function OtherRoutinePage() {
           Commencer
         </Button>
       </footer>
-    </>
+    </div>
   )
 }
