@@ -72,6 +72,19 @@ describe('weekStatus', () => {
     expect(monday.some((d) => d.status === 'done')).toBe(false)
   })
 
+  it('avant la date de départ, un jour prévu sans séance est du repos, pas une séance manquée', () => {
+    const w = weekStatus(plan, [], new Date(2026, 11, 10), new Date(2026, 11, 9, 15)) // jeudi, départ mercredi
+    expect(w[0].status).toBe('rest') // lundi, avant le départ
+    expect(w[0].planDay).toBeUndefined()
+    expect(w[2].status).toBe('missed') // mercredi, jour du départ : compte
+    expect(w[4].status).toBe('planned')
+  })
+
+  it('une séance faite avant la date de départ reste faite', () => {
+    const w = weekStatus(plan, [session(new Date(2026, 11, 7, 8))], new Date(2026, 11, 10), new Date(2026, 11, 9))
+    expect(w[0].status).toBe('done')
+  })
+
   it('missed pour un jour prévu passé, planned pour aujourd\'hui non fait', () => {
     const w = weekStatus(plan, [], new Date(2026, 11, 9)) // mercredi
     expect(w[0].status).toBe('missed')

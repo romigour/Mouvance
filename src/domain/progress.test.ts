@@ -48,6 +48,13 @@ describe('weekCompletion', () => {
     const s = [session(new Date(2026, 11, 7, 8)), session(new Date(2026, 11, 8, 8))]
     expect(weekCompletion(plan, s, new Date(2026, 11, 9))).toEqual({ done: 1, planned: 4 })
   })
+  it('ne compte pas les jours prévus avant la date de départ', () => {
+    const plan = defaultPlan(['hips'])
+    expect(weekCompletion(plan, [], new Date(2026, 11, 10), new Date(2026, 11, 10, 9))).toEqual({
+      done: 0,
+      planned: 2,
+    })
+  })
 })
 
 describe('levelChanges', () => {

@@ -16,8 +16,9 @@ export function weekCompletion(
   plan: WeeklyPlan | undefined,
   sessions: SessionRecord[],
   today: Date,
+  since?: Date,
 ): { done: number; planned: number } {
-  const planned = weekStatus(plan, sessions, today).filter((d) => d.planDay)
+  const planned = weekStatus(plan, sessions, today, since).filter((d) => d.planDay)
   return { planned: planned.length, done: planned.filter((d) => d.status === 'done').length }
 }
 

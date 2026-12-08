@@ -49,15 +49,19 @@ export function weekStatus(
   plan: WeeklyPlan | undefined,
   sessions: SessionRecord[],
   today: Date,
+  since?: Date,
 ): { date: Date; weekday: Weekday; status: DayStatus; planDay?: PlanDay }[] {
   const monday = startOfWeek(today)
   const todayKey = dayKey(today)
+  const sinceKey = since ? dayKey(since) : undefined
   const doneKeys = new Set(sessions.map((s) => dayKey(new Date(s.date))))
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i)
     const weekday = i as Weekday
-    const planDay = plan?.days.find((d) => d.weekday === weekday)
     const key = dayKey(date)
+    const found = plan?.days.find((d) => d.weekday === weekday)
+    // Avant l'installation de l'app, un jour prévu sans séance n'est ni manqué ni compté.
+    const planDay = found && !(sinceKey !== undefined && key < sinceKey && !doneKeys.has(key)) ? found : undefined
     let status: DayStatus = 'rest'
     if (doneKeys.has(key)) status = 'done'
     else if (planDay) status = key >= todayKey ? 'planned' : 'missed'
