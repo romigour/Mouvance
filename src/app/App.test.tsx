@@ -36,7 +36,7 @@ describe('App', () => {
 
   it('avec profil, l’accueil affiche les onglets', async () => {
     renderApp('#/', true)
-    expect(await screen.findByRole('heading', { name: "Aujourd'hui" })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^(Bonjour|Bonsoir)$/ })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Onglets' })).toBeInTheDocument()
   })
 

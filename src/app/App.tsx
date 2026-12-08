@@ -4,6 +4,8 @@ import OnboardingPage from '../screens/onboarding/OnboardingPage'
 import { Placeholder } from '../screens/Placeholder'
 import ProfileEditPage from '../screens/profile/ProfileEditPage'
 import ProfilePage from '../screens/profile/ProfilePage'
+import OtherRoutinePage from '../screens/routine/OtherRoutinePage'
+import TodayPage from '../screens/today/TodayPage'
 import TestPage from '../screens/test/TestPage'
 import TestResultPage from '../screens/test/TestResultPage'
 import GalleryPage from './GalleryPage'
@@ -23,14 +25,14 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<TabLayout />}>
-          <Route path="/" element={guarded("Aujourd'hui")} />
+          <Route path="/" element={guard(<TodayPage />)} />
           <Route path="/plan" element={guarded('Plan')} />
           <Route path="/exercices" element={guarded('Exercices')} />
           <Route path="/progres" element={guarded('Progrès')} />
         </Route>
         <Route element={<PushedLayout />}>
           <Route path="/exercices/:id" element={guarded('Exercice')} />
-          <Route path="/routine" element={guarded('Autre routine')} />
+          <Route path="/routine" element={guard(<OtherRoutinePage />)} />
           <Route path="/seance" element={guarded('Séance')} />
           <Route path="/seance/fin" element={guarded('Fin de séance')} />
           <Route path="/profil" element={guard(<ProfilePage />)} />
