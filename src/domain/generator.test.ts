@@ -132,6 +132,29 @@ describe('generateRoutine, ambiance', () => {
   })
 })
 
+describe('generateRoutine, allongement jusqu’au plafond du catalogue', () => {
+  it('core 5 min, matin, niveau 1, hips : allonge au lieu de reprendre', () => {
+    const r = generateRoutine(
+      req('core', 5, 'hips', 'morning'),
+      ctxOf({ levels: levelsAll(1), endWithBreathing: false, seed: 1 }),
+    )
+    const ids = r.items.map((i) => i.exerciseId)
+    for (const id of new Set(ids)) {
+      expect(ids.filter((x) => x === id)).toHaveLength(byId(id).unilateral ? 2 : 1)
+    }
+    expect(Math.abs(r.totalSec - 300)).toBeLessThanOrEqual(DURATION_TOLERANCE_SEC)
+  })
+
+  it('un maintien du matin atteint floor5(1,5 x durée par défaut) quand la routine l’exige', () => {
+    const only = ex('only', 'core', [], { durationSec: 40 })
+    const r = generateRoutine(
+      req('core', 5, undefined, 'morning'),
+      ctxOf({ catalog: [only, ex('other', 'core', [], { durationSec: 40 })], endWithBreathing: false }),
+    )
+    expect(Math.max(...r.items.map((i) => i.durationSec))).toBe(60)
+  })
+})
+
 describe('generateRoutine, niveau 1 sans matériel', () => {
   const level1 = ctxOf({ levels: levelsAll(1), endWithBreathing: false })
   const kinds: RoutineKind[] = ['mobility', 'core', 'balance', 'breathing', 'mix']

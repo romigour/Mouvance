@@ -134,37 +134,38 @@ function toBlock(s: Scored, ambiance: Ambiance): Block {
   return { ex: s.ex, score: s.score, baseSec, durationSec: baseSec }
 }
 
-/** Étape 7 : allonge tous les maintiens d'un même facteur, au plus MAX_HOLD_FACTOR. */
+/**
+ * Étape 7 : allonge tous les maintiens d'un même facteur, chacun plafonné à
+ * floor5(MAX_HOLD_FACTOR x durée du catalogue). Le facteur s'applique au maintien de départ :
+ * il monte jusqu'à ce que tous les maintiens aient atteint leur plafond.
+ */
 function lengthenHolds(blocks: Block[], target: number): void {
   const lower = target - DURATION_TOLERANCE_SEC
   const upper = target + DURATION_TOLERANCE_SEC
-  const base = blocks.map((b) => b.baseSec)
-  const apply = (f: number) =>
+  const caps = blocks.map((b) => floor5(b.ex.durationSec * MAX_HOLD_FACTOR))
+  const apply = (percent: number) =>
     blocks.forEach((b, i) => {
-      // plafond arrondi vers le bas : jamais plus de MAX_HOLD_FACTOR fois la durée du catalogue
-      const cap = floor5(b.ex.durationSec * MAX_HOLD_FACTOR)
-      b.durationSec = Math.max(base[i], Math.min(round5(base[i] * f), cap))
+      b.durationSec = Math.max(b.baseSec, Math.min(round5((b.baseSec * percent) / 100), caps[i]))
     })
 
-  const holdSum = blocks.reduce((s, b) => s + (b.ex.unilateral ? 2 : 1) * b.durationSec, 0)
-  const transitions = blocks.reduce((s, b) => s + (b.ex.unilateral ? 2 : 1) * TRANSITION_SEC, 0)
-  if (holdSum === 0) return
-  const needed = (lower - transitions) / holdSum
-  let f = Math.min(Math.max(needed, 1 + HOLD_FACTOR_STEP), MAX_HOLD_FACTOR)
+  // facteur en centièmes entiers : pas de dérive de virgule flottante
+  const maxPercent = Math.ceil(Math.max(...blocks.map((b, i) => (caps[i] / b.baseSec) * 100)))
+  const stepPercent = Math.round(HOLD_FACTOR_STEP * 100)
 
-  let bestF = 0
+  let bestPercent = 0
   let bestTotal = -1
-  for (; f <= MAX_HOLD_FACTOR + 1e-9; f += HOLD_FACTOR_STEP) {
-    apply(Math.min(f, MAX_HOLD_FACTOR))
+  for (let percent = 100 + stepPercent; percent <= maxPercent + stepPercent; percent += stepPercent) {
+    const p = Math.min(percent, maxPercent)
+    apply(p)
     const total = blocksTotal(blocks)
     if (total <= upper && total > bestTotal) {
       bestTotal = total
-      bestF = Math.min(f, MAX_HOLD_FACTOR)
+      bestPercent = p
     }
-    if (total >= lower) break
+    if (total >= lower || p === maxPercent) break
   }
-  if (bestF > 0) apply(bestF)
-  else blocks.forEach((b, i) => (b.durationSec = base[i]))
+  if (bestPercent > 0) apply(bestPercent)
+  else blocks.forEach((b) => (b.durationSec = b.baseSec))
 }
 
 export function generateRoutine(req: RoutineRequest, ctx: GeneratorContext): Routine {
