@@ -28,7 +28,7 @@ export default function SessionEndPage() {
 
   return (
     <div className="session-end">
-      <main className="session-end-main">
+      <div className="session-end-main">
         <div className="session-end-head">
           <span className="session-end-halo">
             <span className="session-end-check">
@@ -56,8 +56,8 @@ export default function SessionEndPage() {
             Enregistrée dans tes progrès
           </p>
         )}
-      </main>
-      <Button onClick={() => navigate('/')}>Retour à l'accueil</Button>
+      </div>
+      <Button onClick={() => navigate('/', { replace: true })}>Retour à l'accueil</Button>
     </div>
   )
 }

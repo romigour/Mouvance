@@ -55,7 +55,7 @@ export default function TestPage() {
   const total = TEST_PROTOCOL.length
 
   const close = () => {
-    if (window.confirm(CONFIRM_TEXT)) navigate('/')
+    if (window.confirm(CONFIRM_TEXT)) navigate('/', { replace: true })
   }
 
   const submit = async (answer: TestAnswer) => {

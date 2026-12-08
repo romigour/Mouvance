@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import { RepositoriesProvider } from '../../app/data'
 import { TEST_PROTOCOL } from '../../catalog/testProtocol'
 import { computeLevels } from '../../domain/levels'
@@ -29,11 +29,21 @@ const previous = (answers: TestAnswer[]): TestResult => ({
   },
 })
 
-function setup(testResults: TestResult[] = []) {
+function History() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      historique
+    </button>
+  )
+}
+
+function setup(testResults: TestResult[] = [], entries = ['/test']) {
   const repos = createMemoryRepositories({ profile, testResults })
   render(
     <RepositoriesProvider repos={repos}>
-      <MemoryRouter initialEntries={['/test']}>
+      <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
+        <History />
         <Routes>
           <Route path="/test" element={<TestPage />} />
           <Route path="/test/resultat" element={<h1>Page résultat</h1>} />
@@ -241,6 +251,18 @@ describe('TestPage', () => {
     confirm.mockReturnValue(true)
     click('Fermer')
     expect(await screen.findByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
+  })
+
+  it('fermer remplace l’entrée : le retour système ne relance pas le test', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    setup([], ['/', '/test'])
+    await screen.findByText('Test de départ')
+    click('Fermer')
+    await screen.findByRole('heading', { name: 'Accueil' })
+    click('historique')
+    await act(async () => {})
+    expect(screen.getByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
+    expect(screen.queryByText('Test de départ')).not.toBeInTheDocument()
   })
 
   it('garde l’écran allumé et le libère au démontage', async () => {

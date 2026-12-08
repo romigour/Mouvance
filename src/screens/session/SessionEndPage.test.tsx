@@ -1,12 +1,22 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import SessionEndPage from './SessionEndPage'
 import type { SessionSummary } from './SessionEndPage'
 
+function History() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      historique
+    </button>
+  )
+}
+
 function setup(state?: SessionSummary) {
   render(
-    <MemoryRouter initialEntries={[{ pathname: '/seance/fin', state }]}>
+    <MemoryRouter initialEntries={['/', { pathname: '/seance/fin', state }]} initialIndex={1}>
+      <History />
       <Routes>
         <Route path="/seance/fin" element={<SessionEndPage />} />
         <Route path="/" element={<h1>Accueil</h1>} />
@@ -49,5 +59,18 @@ describe('SessionEndPage', () => {
     setup(summary)
     fireEvent.click(screen.getByRole('button', { name: "Retour à l'accueil" }))
     expect(screen.getByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
+  })
+
+  it('« Retour à l’accueil » remplace l’entrée : le retour système ne réaffiche pas le résumé', () => {
+    setup(summary)
+    fireEvent.click(screen.getByRole('button', { name: "Retour à l'accueil" }))
+    fireEvent.click(screen.getByRole('button', { name: 'historique' }))
+    expect(screen.getByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Séance terminée' })).not.toBeInTheDocument()
+  })
+
+  it('n’imbrique pas de <main> dans celui de la mise en page', () => {
+    setup(summary)
+    expect(document.querySelector('main')).toBeNull()
   })
 })

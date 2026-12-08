@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Fragment, StrictMode } from 'react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { RepositoriesProvider } from '../../app/data'
 import { exerciseCount, makeGeneratorContext } from '../../app/routine'
 import { findExercise } from '../../catalog'
@@ -59,13 +59,23 @@ function End() {
   )
 }
 
-function setup(path = PATH, strict = false, seed: MemorySeed = {}) {
+function History() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      historique
+    </button>
+  )
+}
+
+function setup(path: string | string[] = PATH, strict = false, seed: MemorySeed = {}) {
   const repos = createMemoryRepositories({ profile, ...seed })
   const Wrap = strict ? StrictMode : Fragment
   render(
     <Wrap>
       <RepositoriesProvider repos={repos}>
-        <MemoryRouter initialEntries={[path]}>
+        <MemoryRouter initialEntries={Array.isArray(path) ? path : [path]} initialIndex={Array.isArray(path) ? path.length - 1 : 0}>
+          <History />
           <Routes>
             <Route path="/seance" element={<SessionPage />} />
             <Route path="/seance/fin" element={<End />} />
@@ -149,10 +159,23 @@ describe('SessionPage', () => {
     await ready()
     await advance(8)
     vi.spyOn(window, 'confirm').mockReturnValue(true)
+    cancel.mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
     expect(screen.getByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
     expect(await repos.sessions.list()).toHaveLength(0)
     expect(cancel).toHaveBeenCalled()
+  })
+
+  it('fermer remplace l’entrée d’historique : le retour système ne rouvre pas la séance', async () => {
+    setup(['/', PATH])
+    await ready()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    expect(screen.getByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'historique' }))
+    await ready()
+    expect(screen.getByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
+    expect(screen.queryByText('Prépare-toi')).not.toBeInTheDocument()
   })
 
   it('refuser la confirmation garde la séance', async () => {
@@ -179,6 +202,31 @@ describe('SessionPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reprendre' }))
     await advance(1)
     expect(screen.getByText('0:04')).toBeInTheDocument()
+  })
+
+  it('« Passer » pendant la pause : la reprise annonce l’exercice suivant', async () => {
+    setup()
+    await ready()
+    await advance(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }))
+    speak.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre' }))
+    const target = routine.items[2]
+    const side = target.side === 'left' ? ', côté gauche' : target.side === 'right' ? ', côté droit' : ''
+    expect(spoken()).toEqual([`Ensuite : ${findExercise(target.exerciseId)!.name}${side}`])
+  })
+
+  it('pause puis reprise sans changement n’annonce aucun « Ensuite »', async () => {
+    setup()
+    await ready()
+    await advance(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    speak.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre' }))
+    expect(spoken().filter((t) => t.startsWith('Ensuite'))).toEqual([])
+    expect(spoken()).toEqual([])
   })
 
   it('« Passer » ne compte pas l’exercice comme fait', async () => {
@@ -237,6 +285,18 @@ describe('SessionPage', () => {
     expect(await repos.avoided.list()).toEqual([first.id])
     expect(screen.queryByRole('heading', { name: first.name })).not.toBeInTheDocument()
     expect(screen.getByText('Prépare-toi')).toBeInTheDocument()
+  })
+
+  it('« Remplacer » pendant la pause : la reprise annonce le remplaçant', async () => {
+    setup()
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remplacer' }))
+    speak.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre' }))
+    expect(spoken()).toHaveLength(1)
+    expect(spoken()[0]).toMatch(/^Ensuite : /)
+    expect(spoken()[0]).not.toContain(first.name)
   })
 
   it('en mode strict, la séance démarre une seule fois', async () => {

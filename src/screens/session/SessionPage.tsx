@@ -51,7 +51,9 @@ function ActiveSession({
   const [state, setState] = useState(() => startSession(routine))
   const stateRef = useRef(state)
   const [startIso] = useState(() => new Date().toISOString())
-  const [replacedHere, setReplacedHere] = useState<string[]>([])
+  const replacedHere = useRef<string[]>([])
+  // Dernier état annoncé hors pause : après « Passer » ou « Remplacer » en pause, la reprise annonce la suite.
+  const lastAnnouncedRef = useRef(state)
   const voiceRef = useRef<Voice | null>(null)
   const completedRuns = useRef(new Set<number>())
   const savedId = useRef<number | undefined>(undefined)
@@ -108,7 +110,10 @@ function ActiveSession({
     setState(next)
 
     if (next.paused) voiceRef.current?.cancel()
-    else announce(announcementsFor(prev, next))
+    else {
+      announce(announcementsFor(lastAnnouncedRef.current, next))
+      lastAnnouncedRef.current = next
+    }
 
     const endedRun = event.type === 'tick' && prev.phase === 'exercise' && next.phase !== 'exercise'
     if (endedRun) completedRuns.current.add(exerciseNumber(prev.items, prev.index))
@@ -147,11 +152,11 @@ function ActiveSession({
     () =>
       replacementFor(state, request, {
         ...ctx,
-        avoided: [...ctx.avoided, ...replacedHere],
+        avoided: [...ctx.avoided, ...replacedHere.current],
       }),
     // seuls les éléments, l'index et la phase changent la réponse
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.items, state.index, finished, request, ctx, replacedHere],
+    [state.items, state.index, finished, request, ctx],
   )
 
   const item = state.items[Math.min(state.index, state.items.length - 1)]
@@ -166,15 +171,22 @@ function ActiveSession({
   ].join(' · ')
 
   const close = () => {
-    if (window.confirm('Arrêter la séance ?')) navigate('/')
+    if (window.confirm('Arrêter la séance ?')) navigate('/', { replace: true })
   }
   const replace = () => {
-    if (!replacement) return
+    // L'état courant peut avoir avancé depuis le dernier rendu : on le relit et on recalcule.
+    const current = stateRef.current
+    const items = replacementFor(current, request, {
+      ...ctx,
+      avoided: [...ctx.avoided, ...replacedHere.current],
+    })
+    if (!items) return
+    const replacedId = current.items[current.index].exerciseId
     repos.avoided
-      .add(item.exerciseId, new Date().toISOString())
-      .catch((error: unknown) => console.error('Enregistrement de l\u2019exercice évité impossible', error))
-    setReplacedHere((list) => [...list, item.exerciseId])
-    step({ type: 'replace', items: replacement })
+      .add(replacedId, new Date().toISOString())
+      .catch((error: unknown) => console.error('Enregistrement de l’exercice évité impossible', error))
+    replacedHere.current = [...replacedHere.current, replacedId]
+    step({ type: 'replace', items })
   }
 
   const sideText = (side: 'left' | 'right') => (side === 'left' ? 'côté gauche' : 'côté droit')
