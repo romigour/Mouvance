@@ -38,9 +38,15 @@ export function useLoad<T>(
 
   useEffect(() => {
     let current = true
-    loadRef.current(repos).then((value) => {
-      if (current) setState({ status: 'ready', value })
-    })
+    loadRef.current(repos).then(
+      (value) => {
+        if (current) setState({ status: 'ready', value })
+      },
+      (error: unknown) => {
+        // Le chargement échoué ne change pas la valeur courante (loading ou ancienne valeur).
+        if (current) console.error('Chargement impossible', error)
+      },
+    )
     return () => {
       current = false
     }
