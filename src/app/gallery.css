@@ -1,11 +1,14 @@
-.gallery-figure {
+/* `svg.` pour l'emporter sur `.fig { width: 100% }` quel que soit l'ordre de chargement. */
+svg.gallery-figure {
   width: 200px;
+  max-width: 100%;
   height: auto;
 }
 
-.gallery-figure-steps {
+svg.gallery-figure.gallery-figure-steps {
   width: 400px;
 }
+
 svg.gallery-vignette {
   width: 200px;
   height: auto;

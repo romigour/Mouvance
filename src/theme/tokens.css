@@ -1,0 +1,67 @@
+:root {
+  --c-fond: #f2f5f7;
+  --c-surface: #ffffff;
+  --c-surface-2: #e7ecf0;
+  --c-bordure: #d5dde4;
+  --c-contour-fort: #7d8b98;
+  --c-texte: #142230;
+  --c-texte-doux: #566573;
+  --c-action: #1c5d8f;
+  --c-action-doux: #e2edf6;
+  --c-corps: #2f6fa3;
+  --c-corps-loin: #93b5d5;
+  --c-cible: #f05a22;
+  --c-sol: #b4c0cb;
+  --c-succes: #3baa6c;
+  --c-succes-texte: #1e7f4a;
+  --c-cible-doux: #ffede5;
+  --c-cible-texte: #a63a12;
+
+  --font-text: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+
+  --fig-body: var(--c-corps);
+  --fig-body-far: var(--c-corps-loin);
+  --fig-target: var(--c-cible);
+  --fig-ground: var(--c-sol);
+  --fig-muted: var(--c-contour-fort);
+}
+
+.t-chrono {
+  font: 700 96px/100px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.t-chrono-test {
+  font: 700 112px/112px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.t-titre-ecran {
+  font: 700 30px/36px var(--font-display);
+  letter-spacing: -0.01em;
+}
+.t-titre-carte {
+  font: 700 26px/32px var(--font-display);
+}
+.t-titre-barre {
+  font: 700 22px/28px var(--font-display);
+}
+.t-bouton {
+  font: 600 17px/24px var(--font-text);
+}
+.t-intitule {
+  font: 600 16px/22px var(--font-text);
+}
+.t-corps {
+  font: 400 16px/24px var(--font-text);
+}
+.t-secondaire {
+  font: 400 14px/20px var(--font-text);
+  color: var(--c-texte-doux);
+}
+.t-etiquette {
+  font: 600 12px/16px var(--font-text);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
