@@ -5,6 +5,8 @@ import { Placeholder } from '../screens/Placeholder'
 import ProfileEditPage from '../screens/profile/ProfileEditPage'
 import ProfilePage from '../screens/profile/ProfilePage'
 import OtherRoutinePage from '../screens/routine/OtherRoutinePage'
+import SessionEndPage from '../screens/session/SessionEndPage'
+import SessionPage from '../screens/session/SessionPage'
 import TodayPage from '../screens/today/TodayPage'
 import TestPage from '../screens/test/TestPage'
 import TestResultPage from '../screens/test/TestResultPage'
@@ -33,8 +35,8 @@ export default function App() {
         <Route element={<PushedLayout />}>
           <Route path="/exercices/:id" element={guarded('Exercice')} />
           <Route path="/routine" element={guard(<OtherRoutinePage />)} />
-          <Route path="/seance" element={guarded('Séance')} />
-          <Route path="/seance/fin" element={guarded('Fin de séance')} />
+          <Route path="/seance" element={guard(<SessionPage />)} />
+          <Route path="/seance/fin" element={guard(<SessionEndPage />)} />
           <Route path="/profil" element={guard(<ProfilePage />)} />
           <Route path="/profil/:step" element={guard(<ProfileEditPage />)} />
           <Route path="/bienvenue" element={<OnboardingPage />} />
