@@ -1,30 +1,30 @@
-import { Navigate, useLocation, useNavigate } from "react-router";
-import { formatClock } from "../../app/format";
-import type { Ambiance, RoutineKind, Zone } from "../../domain/types";
-import { KIND_LABELS, ZONE_LABELS } from "../../domain/zones";
-import { Button } from "../../ui/Button";
-import { IconCheck } from "../../ui/icons";
-import "./session.css";
+import { Navigate, useLocation, useNavigate } from 'react-router'
+import { formatClock } from '../../app/format'
+import type { Ambiance, RoutineKind, Zone } from '../../domain/types'
+import { KIND_LABELS, ZONE_LABELS } from '../../domain/zones'
+import { Button } from '../../ui/Button'
+import { IconCheck } from '../../ui/icons'
+import './session.css'
 
 export interface SessionSummary {
-  elapsedSec: number;
-  done: number;
-  total: number;
-  kind: RoutineKind;
-  zone?: Zone;
-  ambiance: Ambiance;
+  elapsedSec: number
+  done: number
+  total: number
+  kind: RoutineKind
+  zone?: Zone
+  ambiance: Ambiance
 }
 
 export default function SessionEndPage() {
-  const summary = useLocation().state as SessionSummary | null;
-  const navigate = useNavigate();
-  if (!summary) return <Navigate to="/" replace />;
+  const summary = useLocation().state as SessionSummary | null
+  const navigate = useNavigate()
+  if (!summary) return <Navigate to="/" replace />
 
   const line = [
     KIND_LABELS[summary.kind],
     ...(summary.zone ? [ZONE_LABELS[summary.zone].toLowerCase()] : []),
-    summary.ambiance === "morning" ? "matin" : "soir",
-  ].join(" · ");
+    summary.ambiance === 'morning' ? 'matin' : 'soir',
+  ].join(' · ')
 
   return (
     <div className="session-end">
@@ -57,7 +57,7 @@ export default function SessionEndPage() {
           </p>
         )}
       </main>
-      <Button onClick={() => navigate("/")}>Retour à l'accueil</Button>
+      <Button onClick={() => navigate('/')}>Retour à l'accueil</Button>
     </div>
-  );
+  )
 }
