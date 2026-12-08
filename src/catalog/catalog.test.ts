@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { CATALOG, getExercise, findExercise } from './index'
-import { ZONES } from '../domain/zones'
+import { ZONES, EQUIPMENT_LABELS } from '../domain/zones'
+import { TEST_PROTOCOL } from './testProtocol'
 import type { ExerciseType } from '../domain/types'
 import type { Bone } from '../figure/skeleton'
 
@@ -75,6 +76,55 @@ describe('catalogue : contrôle des données', () => {
       })
     })
   }
+})
+
+const displayedTexts = (e: (typeof CATALOG)[number]): string[] => [
+  e.name, ...e.cues, ...e.mistakes, ...[e.easier, e.harder].flatMap((v) => (v ? [v.text] : [])),
+]
+
+describe('catalogue : textes affichés', () => {
+  it('aucune consigne ni erreur d’un exercice unilatéral ne nomme un côté', () => {
+    for (const e of CATALOG.filter((x) => x.unilateral)) {
+      for (const t of [...e.cues, ...e.mistakes]) {
+        expect(t, e.id).not.toMatch(/\b(droit|droite|gauche)\b/i)
+      }
+    }
+  })
+
+  it('les textes affichés utilisent l’apostrophe typographique', () => {
+    for (const e of CATALOG) {
+      for (const t of displayedTexts(e)) expect(t, e.id).not.toContain("'")
+    }
+    for (const item of TEST_PROTOCOL) {
+      const texts = [item.name, item.instruction, ...(item.kind === 'choice' ? item.options.map((o) => o.label) : [])]
+      for (const t of texts) expect(t, item.id).not.toContain("'")
+    }
+  })
+
+  it('une variante qui existe dans le catalogue y est liée', () => {
+    const links: [string, 'easier' | 'harder', string][] = [
+      ['pigeon', 'easier', 'ninety-ninety'],
+      ['ninety-ninety', 'harder', 'pigeon'],
+      ['deep-squat-hold', 'easier', 'ankle-knee-to-wall'],
+      ['ankle-knee-to-wall', 'harder', 'deep-squat-hold'],
+    ]
+    for (const [id, kind, target] of links) {
+      expect(getExercise(id)[kind]?.exerciseId, `${id}.${kind}`).toBe(target)
+    }
+    // Un texte de variante qui cite le nom d’un exercice du catalogue doit porter le lien.
+    for (const e of CATALOG) {
+      for (const v of [e.easier, e.harder]) {
+        if (!v) continue
+        const named = CATALOG.find((o) => o.id !== e.id && v.text.toLowerCase().includes(o.name.toLowerCase()))
+        if (named) expect(v.exerciseId, `${e.id} : ${v.text}`).toBe(named.id)
+      }
+    }
+  })
+
+  it('l’option Mur libre filtre au moins un exercice', () => {
+    expect(EQUIPMENT_LABELS.wall).toBeDefined()
+    expect(CATALOG.some((e) => e.equipment.includes('wall'))).toBe(true)
+  })
 })
 
 describe('getExercise', () => {

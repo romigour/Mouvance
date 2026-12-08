@@ -7,23 +7,23 @@ const SUPINE: PoseAngles = {
   thighNear: -60, shinNear: 60, footNear: 0, thighFar: -62, shinFar: 58, footFar: 0,
 }
 
-// Respiration ventrale : une main sur le ventre ; à l’inspiration, le ventre et la poitrine se soulèvent.
+// Respiration ventrale : coude levé (-55°), avant-bras redescendu (35°), main sur le ventre ; à l’inspiration le buste se relève de 4° et la tête de 9°.
 const BELLY: PoseAngles = { ...SUPINE, upperArmNear: -55, forearmNear: 35 }
 const belly1 = pose(BELLY)
 const belly2 = pose({ ...BELLY, torso: 187, head: 192 })
 
-// Assis en tailleur, dos droit : l’inspiration grandit le buste, la tête et la poitrine montent un peu.
+// Assis en tailleur, dos vertical, mains posées sur les cuisses ; à l’inspiration le buste s’incline de 4° vers l’arrière et la tête de 8°.
 const SEATED: PoseAngles = {
   hipX: 90, torso: -90, upperArmNear: 70, forearmNear: 30, upperArmFar: 72, forearmFar: 32,
   thighNear: 8, shinNear: 172, footNear: 0, thighFar: 12, shinFar: 168, footFar: 0,
 }
 const SEATED_IN: PoseAngles = { ...SEATED, torso: -94, head: -98 }
 
-// Expiration longue : mains sur les cuisses, le buste se détend à l’expiration puis grandit à l’inspiration.
+// Expiration longue : buste penché de 4° vers l’avant et tête baissée à l’expiration, puis redressé et incliné de 4° vers l’arrière à l’inspiration.
 const long1 = pose({ ...SEATED, torso: -86, head: -80 })
 const long2 = pose(SEATED_IN)
 
-// Crocodile : allongé sur le ventre, front sur les mains ; le ventre pousse le sol, le dos se soulève un peu.
+// Crocodile : allongé sur le ventre, avant-bras repliés sous le front ; à l’inspiration le buste se soulève de 6° et la tête de 10°.
 const CROC: PoseAngles = {
   hipX: 108, hipY: 173, torso: -1, upperArmNear: 5, forearmNear: 175, upperArmFar: 7, forearmFar: 173,
   thighNear: 177, shinNear: 177, footNear: 180, thighFar: 178, shinFar: 178, footFar: 180,
@@ -31,20 +31,20 @@ const CROC: PoseAngles = {
 const croc1 = pose(CROC)
 const croc2 = pose({ ...CROC, torso: -7, head: -10 })
 
-// Cohérence cardiaque : assis, mains sur les genoux, respiration régulière.
+// Cohérence cardiaque : assis, mains sur les cuisses ; à l’inspiration le buste s’incline de 4° vers l’arrière, comme pour la respiration longue.
 const coh1 = pose(SEATED)
 const coh2 = pose(SEATED_IN)
 
-// Respiration carrée : assis, mains posées ; le buste grandit à l’inspiration puis se tient.
+// Respiration carrée : assis, mains sur les cuisses ; à l’inspiration le buste s’incline de 5° vers l’arrière et la tête de 10°, puis la position est tenue.
 const box1 = pose(SEATED)
 const box2 = pose({ ...SEATED_IN, torso: -95, head: -100 })
 
-// Respiration costale : mains sur les côtes, les côtes s’écartent à l’inspiration.
+// Respiration costale : coudes pliés à 90° contre les côtes, avant-bras vers l’avant ; à l’inspiration les bras reculent de 10° et le buste s’incline de 4° vers l’arrière.
 const RIBS: PoseAngles = { ...SEATED, upperArmNear: 85, forearmNear: -15, upperArmFar: 87, forearmFar: -13 }
 const rib1 = pose(RIBS)
 const rib2 = pose({ ...RIBS, torso: -94, head: -98, upperArmNear: 95, upperArmFar: 97 })
 
-// Respiration dynamisante : mains sur le ventre ; à l’inspiration les bras montent, buste grand.
+// Respiration dynamisante : mains près du ventre (bras 75°, avant-bras 10°) ; à l’inspiration les bras se lèvent vers l’avant et le haut (-45° / -70°), buste incliné de 4° vers l’arrière.
 const ENERGY: PoseAngles = { ...SEATED, upperArmNear: 75, forearmNear: 10, upperArmFar: 77, forearmFar: 12 }
 const energy1 = pose(ENERGY)
 const energy2 = pose({ ...SEATED_IN, upperArmNear: -45, forearmNear: -70, upperArmFar: -48, forearmFar: -72 })
@@ -109,7 +109,7 @@ export const BREATHING: Exercise[] = [
     durationSec: 90,
     ambiances: ['morning', 'evening'],
     cues: ['Inspire 5 s par le nez', 'Expire 5 s sans pause', 'Souffle fluide, sans à-coups'],
-    mistakes: ['Lever les épaules à l’inspiration', 'Souffler trop fort'],
+    mistakes: ['Marquer une pause entre les souffles', 'Souffler trop fort'],
     easier: { text: 'Inspire 4 s, expire 4 s' },
     harder: { text: 'Passe à la respiration carrée', exerciseId: 'box-breathing' },
     figure: { view: 'side', keyframes: [coh1, coh2], targets: [{ bone: 'torso' }] },
@@ -125,7 +125,7 @@ export const BREATHING: Exercise[] = [
     durationSec: 60,
     ambiances: ['morning', 'evening'],
     cues: ['Inspire 4 s, poumons pleins', 'Garde l’air 4 s, épaules basses', 'Expire 4 s, puis poumons vides 4 s'],
-    mistakes: ['Crisper la gorge pendant la pause', 'Accélérer le rythme'],
+    mistakes: ['Forcer la pause si ça gêne', 'Accélérer le rythme'],
     easier: { text: 'Reviens à la cohérence cardiaque', exerciseId: 'coherence' },
     harder: { text: 'Allonge chaque temps à 5 s' },
     figure: { view: 'side', keyframes: [box1, box2], targets: [{ bone: 'torso' }] },
@@ -141,7 +141,7 @@ export const BREATHING: Exercise[] = [
     durationSec: 60,
     ambiances: ['morning'],
     cues: ['Mains sur les côtes', 'Inspire 4 s, côtes qui s’écartent', 'Expire 6 s, côtes qui se ferment'],
-    mistakes: ['Lever les épaules à l’inspiration', 'Creuser le bas du dos'],
+    mistakes: ['Gonfler le ventre plutôt que les côtes', 'Creuser le bas du dos'],
     easier: { text: 'Reviens à la respiration ventrale', exerciseId: 'belly-breathing' },
     harder: { text: 'Ajoute une pause de 2 s en haut' },
     figure: { view: 'side', keyframes: [rib1, rib2], targets: [{ bone: 'torso' }] },

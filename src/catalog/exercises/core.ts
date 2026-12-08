@@ -187,7 +187,7 @@ export const CORE: Exercise[] = [
     durationSec: 40,
     ambiances: ['morning', 'evening'],
     cues: ['Pieds à plat, genoux pliés', 'Pousse les talons, lève les hanches', 'Corps aligné épaules-genoux'],
-    mistakes: ['Creuser le bas du dos', 'Écarter les genoux'],
+    mistakes: ['Creuser le bas du dos', 'Décoller les talons'],
     easier: { text: 'Lève les hanches moins haut' },
     harder: { text: 'Lève une jambe', exerciseId: 'single-leg-bridge' },
     figure: {
@@ -238,7 +238,7 @@ export const CORE: Exercise[] = [
   },
   {
     id: 'bear-hold',
-    name: "Position de l'ours",
+    name: 'Position de l’ours',
     type: 'core',
     zones: ['shoulders', 'wrists'],
     level: 2,
@@ -326,10 +326,10 @@ export const CORE: Exercise[] = [
     unilateral: false,
     durationSec: 25,
     ambiances: ['morning'],
-    cues: ['Bas du dos collé au sol', 'Bras et jambes tendus, loin du sol', 'Nuque longue et relâchée'],
+    cues: ['Bas du dos collé au sol', 'Bras et jambes tendus, décollés du sol', 'Nuque longue et relâchée'],
     mistakes: ['Creuser le bas du dos', 'Tirer sur la nuque'],
-    easier: { text: 'Plie les genoux, bras le long du corps', exerciseId: 'dead-bug' },
-    harder: { text: 'Éloigne bras et jambes du sol' },
+    easier: { text: 'Passe au dead bug, bras vers le plafond', exerciseId: 'dead-bug' },
+    harder: { text: 'Abaisse les jambes, dos toujours collé' },
     figure: {
       view: 'side',
       keyframes: [hollow1, hollow2],
@@ -338,7 +338,7 @@ export const CORE: Exercise[] = [
   },
   {
     id: 'plank-shoulder-taps',
-    name: "Planche, touches d'épaule",
+    name: 'Planche, touches d’épaule',
     type: 'core',
     zones: ['shoulders'],
     level: 3,
@@ -346,8 +346,8 @@ export const CORE: Exercise[] = [
     unilateral: false,
     durationSec: 30,
     ambiances: ['morning'],
-    cues: ['Mains sous les épaules', 'Touche l’épaule, bassin immobile', 'Pieds un peu écartés'],
-    mistakes: ['Balancer les hanches', 'Laisser tomber les hanches'],
+    cues: ['Mains sous les épaules', 'Touche l’épaule, bassin immobile', 'Pousse le sol, nuque dans l’axe'],
+    mistakes: ['Balancer les hanches', 'Laisser la tête pendre'],
     easier: { text: 'Tiens la planche sur les avant-bras', exerciseId: 'forearm-plank' },
     harder: { text: 'Rapproche les pieds, va plus lentement' },
     figure: {
