@@ -31,7 +31,7 @@ describe('App', () => {
 
   it('sans profil, l’accueil redirige vers la création du profil', async () => {
     renderApp('#/', false)
-    expect(await screen.findByRole('heading', { name: 'Bienvenue' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tes sports' })).toBeInTheDocument()
   })
 
   it('avec profil, l’accueil affiche les onglets', async () => {

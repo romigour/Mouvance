@@ -1,0 +1,67 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 8px;
+}
+.profile-section {
+  margin: 0 0 8px;
+  color: var(--c-texte-doux);
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--c-bordure);
+  border-radius: 20px;
+  background: var(--c-surface);
+}
+.rows > li + li {
+  border-top: 1px solid var(--c-surface-2);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px 12px 10px 16px;
+  color: var(--c-texte);
+  text-decoration: none;
+}
+.row-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+.row-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row svg {
+  flex: none;
+  color: var(--c-texte-doux);
+}
+.row--card {
+  border: 1px solid var(--c-bordure);
+  border-radius: 20px;
+  background: var(--c-surface);
+}
+.row-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--c-action-doux);
+}
+.row-icon svg {
+  color: var(--c-action);
+}
+.edit-save {
+  padding-top: 24px;
+}
