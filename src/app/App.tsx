@@ -4,6 +4,8 @@ import OnboardingPage from '../screens/onboarding/OnboardingPage'
 import { Placeholder } from '../screens/Placeholder'
 import ProfileEditPage from '../screens/profile/ProfileEditPage'
 import ProfilePage from '../screens/profile/ProfilePage'
+import TestPage from '../screens/test/TestPage'
+import TestResultPage from '../screens/test/TestResultPage'
 import GalleryPage from './GalleryPage'
 import { PushedLayout, TabLayout } from './Layout'
 import { RequireProfile } from './RequireProfile'
@@ -34,8 +36,8 @@ export default function App() {
           <Route path="/profil" element={guard(<ProfilePage />)} />
           <Route path="/profil/:step" element={guard(<ProfileEditPage />)} />
           <Route path="/bienvenue" element={<OnboardingPage />} />
-          <Route path="/test" element={guarded('Test')} />
-          <Route path="/test/resultat" element={guarded('Résultat du test')} />
+          <Route path="/test" element={guard(<TestPage />)} />
+          <Route path="/test/resultat" element={guard(<TestResultPage />)} />
         </Route>
         <Route path="/galerie" element={<GalleryPage />} />
       </Routes>
