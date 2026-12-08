@@ -98,6 +98,10 @@
   gap: 10px;
   margin-top: auto;
   padding: 16px 0 8px;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--c-fond);
 }
 .other-summary {
   margin: 0;
