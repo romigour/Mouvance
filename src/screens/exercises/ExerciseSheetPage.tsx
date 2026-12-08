@@ -126,7 +126,7 @@ export default function ExerciseSheetPage() {
             {exercise.harder && <VariantCard title="Plus dur" variant={exercise.harder} />}
           </div>
         )}
-        <AvoidedBox id={exercise.id} />
+        <AvoidedBox key={exercise.id} id={exercise.id} />
       </div>
     </div>
   )

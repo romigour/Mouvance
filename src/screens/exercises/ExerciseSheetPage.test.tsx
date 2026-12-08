@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import { RepositoriesProvider } from '../../app/data'
 import { CATALOG, findExercise } from '../../catalog'
 import { createMemoryRepositories } from '../../storage/memory'
@@ -59,6 +59,45 @@ describe('ExerciseSheetPage', () => {
     }
     setup('low-lunge')
     expect(screen.getByText('Coussin sous le genou').closest('a')).toBeNull()
+  })
+
+  it('la boîte « Exercice évité » de la fiche précédente ne reste pas sur la suivante', async () => {
+    const base = createMemoryRepositories({ avoided: [{ exerciseId: 'low-lunge' }] })
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const repos: Repositories = {
+      ...base,
+      avoided: {
+        ...base.avoided,
+        get: async (id: string) => {
+          if (id !== 'low-lunge') await gate
+          return base.avoided.get(id)
+        },
+      },
+    }
+    function Go() {
+      const navigate = useNavigate()
+      return (
+        <button type="button" onClick={() => navigate('/exercices/cat-cow')}>
+          suivante
+        </button>
+      )
+    }
+    render(
+      <RepositoriesProvider repos={repos}>
+        <MemoryRouter initialEntries={['/exercices/low-lunge']}>
+          <Go />
+          <Routes>
+            <Route path="/exercices/:id" element={<ExerciseSheetPage />} />
+          </Routes>
+        </MemoryRouter>
+      </RepositoriesProvider>,
+    )
+    expect(await screen.findByText('Exercice évité')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'suivante' }))
+    expect(await screen.findByRole('heading', { name: findExercise('cat-cow')!.name })).toBeInTheDocument()
+    expect(screen.queryByText('Exercice évité')).not.toBeInTheDocument()
+    release()
   })
 
   it('« Ne plus éviter » retire l’exercice des évités', async () => {
