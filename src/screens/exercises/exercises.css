@@ -25,31 +25,6 @@
   flex: none;
   white-space: nowrap;
 }
-.menu-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 0 12px 0 16px;
-  border: 1px solid var(--c-bordure);
-  border-radius: 22px;
-  background: var(--c-surface);
-  color: var(--c-texte);
-  font: 500 15px/22px var(--font-text);
-}
-.menu-pill svg {
-  color: var(--c-texte-doux);
-}
-.menu-pill-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
 .exercises-total {
   margin: 16px 4px 8px;
   font: 500 13px/18px var(--font-text);

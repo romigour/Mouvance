@@ -1,0 +1,172 @@
+.progress-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 4px 4px;
+}
+.progress-head h1,
+.progress-head p {
+  margin: 0;
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.progress-stats {
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.progress-stat {
+  background: var(--c-surface);
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.progress-stat dt {
+  font: 400 13px/18px var(--font-text);
+  color: var(--c-texte-doux);
+}
+.progress-stat dd {
+  margin: 0;
+  font: 700 26px/32px var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: none;
+  padding: 14px 16px 12px;
+}
+.progress-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.progress-card-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.progress-card h2,
+.progress-card p {
+  margin: 0;
+}
+.progress-chart-title {
+  font: 600 20px/26px var(--font-display);
+}
+.progress-levels-title {
+  font: 600 17px/22px var(--font-text);
+}
+.progress-delta {
+  font: 600 13px/18px var(--font-text);
+  color: var(--c-texte-doux);
+}
+.progress-delta--up {
+  color: var(--c-succes-texte);
+}
+.progress-empty {
+  font: 400 14px/20px var(--font-text);
+  color: var(--c-texte-doux);
+}
+.progress-card .menu-pill {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 12px;
+  background: var(--c-fond);
+  font: 600 14px/20px var(--font-text);
+}
+.progress-card .t-secondaire {
+  font-size: 13px;
+  line-height: 18px;
+}
+.line-chart-axis {
+  stroke: var(--c-bordure);
+  stroke-width: 1;
+}
+.line-chart-line {
+  fill: none;
+  stroke: var(--c-action);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.line-chart-dots {
+  fill: var(--c-action);
+  stroke: var(--c-surface);
+  stroke-width: 2;
+}
+.line-chart-values {
+  font: 600 12px var(--font-text);
+  fill: var(--c-texte);
+}
+.line-chart-dates {
+  font: 400 11px var(--font-text);
+  fill: var(--c-texte-doux);
+}
+.progress-levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.progress-level {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 15px/20px var(--font-text);
+}
+.progress-level-name {
+  flex: 1;
+}
+.progress-level-delta {
+  width: 34px;
+  text-align: right;
+  font: 700 14px/20px var(--font-text);
+  color: var(--c-texte-doux);
+}
+.progress-level-delta.progress-delta--up {
+  color: var(--c-succes-texte);
+}
+.progress-legend {
+  display: flex;
+  gap: 16px;
+  font: 400 12px/16px var(--font-text);
+  color: var(--c-texte-doux);
+}
+.progress-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.progress-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.progress-swatch--owned {
+  background: var(--c-action);
+}
+.progress-swatch--gained {
+  background: var(--c-succes);
+}
+.progress-card .progress-next {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-surface-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px/20px var(--font-text);
+}
+.progress-next svg {
+  color: var(--c-action);
+}

@@ -2,7 +2,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { useLoad, useRepos } from '../../app/data'
 import { computePriorities, PRIORITY_COUNT } from '../../domain/levels'
 import { defaultPlan } from '../../domain/plan'
-import { AXES, AXIS_LABELS } from '../../domain/zones'
+import { AXES, AXIS_SHORT_LABELS } from '../../domain/zones'
 import { Button } from '../../ui/Button'
 import { LevelDots } from '../../ui/LevelDots'
 import './test.css'
@@ -40,12 +40,12 @@ export default function TestResultPage() {
           return (
             <li key={axis} className="result-row">
               <span className="result-name">
-                <span className="t-intitule">{AXIS_LABELS[axis]}</span>
+                <span className="t-intitule">{AXIS_SHORT_LABELS[axis]}</span>
                 {priority && <span className="result-priority t-etiquette">PRIORITÉ</span>}
               </span>
               <LevelDots
                 level={last.levels[axis]}
-                label={`${AXIS_LABELS[axis]} : niveau ${last.levels[axis]} sur 4${priority ? ', priorité' : ''}`}
+                label={`${AXIS_SHORT_LABELS[axis]} : niveau ${last.levels[axis]} sur 4${priority ? ', priorité' : ''}`}
               />
             </li>
           )

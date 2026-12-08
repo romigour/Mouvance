@@ -6,6 +6,7 @@ import { EQUIPMENT_LABELS, KIND_LABELS, ZONES, ZONE_LABELS } from '../../domain/
 import { Figure } from '../../figure/Figure'
 import { Chip } from '../../ui/Chip'
 import { IconChevron } from '../../ui/icons'
+import { SelectPill as Menu } from '../../ui/SelectPill'
 import { filterExercises } from './filters'
 import './exercises.css'
 
@@ -20,32 +21,6 @@ function parseZone(v: string | null): Zone | undefined {
 }
 function parseEquipment(v: string | null): Equipment | 'none' | undefined {
   return v === 'none' ? 'none' : EQUIPMENTS.find((q) => q === v)
-}
-
-function Menu({
-  name,
-  value,
-  text,
-  onChange,
-  children,
-}: {
-  name: string
-  value: string
-  text: string
-  onChange: (value: string) => void
-  children: React.ReactNode
-}) {
-  return (
-    <div className="menu-pill">
-      <span className="menu-pill-text">{text}</span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-      <select className="menu-pill-select" aria-label={name} value={value} onChange={(e) => onChange(e.target.value)}>
-        {children}
-      </select>
-    </div>
-  )
 }
 
 export default function ExercisesPage() {

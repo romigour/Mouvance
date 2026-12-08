@@ -4,7 +4,7 @@ import ExercisesPage from '../screens/exercises/ExercisesPage'
 import ExerciseSheetPage from '../screens/exercises/ExerciseSheetPage'
 import OnboardingPage from '../screens/onboarding/OnboardingPage'
 import PlanPage from '../screens/plan/PlanPage'
-import { Placeholder } from '../screens/Placeholder'
+import ProgressPage from '../screens/progress/ProgressPage'
 import ProfileEditPage from '../screens/profile/ProfileEditPage'
 import ProfilePage from '../screens/profile/ProfilePage'
 import OtherRoutinePage from '../screens/routine/OtherRoutinePage'
@@ -21,10 +21,6 @@ function guard(page: ReactNode) {
   return <RequireProfile>{page}</RequireProfile>
 }
 
-function guarded(title: string) {
-  return guard(<Placeholder title={title} />)
-}
-
 export default function App() {
   return (
     <HashRouter>
@@ -33,7 +29,7 @@ export default function App() {
           <Route path="/" element={guard(<TodayPage />)} />
           <Route path="/plan" element={guard(<PlanPage />)} />
           <Route path="/exercices" element={guard(<ExercisesPage />)} />
-          <Route path="/progres" element={guarded('Progrès')} />
+          <Route path="/progres" element={guard(<ProgressPage />)} />
         </Route>
         <Route element={<PushedLayout />}>
           <Route path="/exercices/:id" element={guard(<ExerciseSheetPage />)} />

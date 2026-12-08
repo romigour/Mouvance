@@ -36,6 +36,18 @@ export const AXIS_LABELS: Record<Axis, string> = {
   breathing: 'Respiration',
 }
 
+export const AXIS_SHORT_LABELS: Record<Axis, string> = {
+  ankles: 'Chevilles',
+  hips: 'Hanches',
+  legs: 'Jambes',
+  back: 'Dos',
+  shoulders: 'Épaules',
+  wrists: 'Poignets',
+  core: 'Gainage',
+  balance: 'Équilibre',
+  breathing: 'Respiration',
+}
+
 export const KIND_LABELS: Record<RoutineKind, string> = {
   mobility: 'Souplesse',
   core: 'Gainage',

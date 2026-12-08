@@ -55,8 +55,8 @@ describe('TestResultPage', () => {
     setup()
     await screen.findByRole('heading', { name: 'Ton profil' })
     expect(screen.getAllByText('PRIORITÉ')).toHaveLength(2)
-    expect(screen.getByRole('img', { name: 'Hanches et bassin : niveau 1 sur 4, priorité' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Chevilles et pieds : niveau 2 sur 4, priorité' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Hanches : niveau 1 sur 4, priorité' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Chevilles : niveau 2 sur 4, priorité' })).toBeInTheDocument()
   })
 
   it('« Voir mon plan » crée le plan par défaut au premier test', async () => {
