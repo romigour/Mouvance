@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CATALOG } from '../catalog'
 import {
   CLOSING_BREATH_SEC,
+  ambianceHold,
   DURATION_TOLERANCE_SEC,
   findReplacement,
   generateRoutine,
@@ -96,6 +97,54 @@ describe('routineDuration', () => {
         { exerciseId: 'b', durationSec: 30 },
       ]),
     ).toBe(80)
+  })
+})
+
+describe('ambianceHold', () => {
+  it('raccourcit le maintien le matin et l’allonge le soir', () => {
+    const e = ex('x', 'core', [], { durationSec: 30 })
+    expect(ambianceHold(e, 'morning')).toBe(25)
+    expect(ambianceHold(e, 'evening')).toBe(35)
+  })
+
+  it('reste borné entre 5 s et 1,5 fois la durée par défaut, arrondie vers le bas', () => {
+    expect(ambianceHold(ex('x', 'core', [], { durationSec: 5 }), 'morning')).toBe(5)
+    expect(ambianceHold(ex('x', 'core', [], { durationSec: 40 }), 'evening')).toBe(45)
+    expect(ambianceHold(ex('x', 'core', [], { durationSec: 10 }), 'evening')).toBe(10)
+  })
+})
+
+describe('generateRoutine, ambiance', () => {
+  it('les maintiens du matin sont plus courts que ceux du soir', () => {
+    const base = ctxOf({ levels: levelsAll(4), endWithBreathing: false })
+    for (let seed = 1; seed <= 10; seed++) {
+      const ctx = { ...base, seed }
+      const hold = (r: ReturnType<typeof generateRoutine>) =>
+        new Map(r.items.map((i) => [i.exerciseId, i.durationSec]))
+      const morning = hold(generateRoutine(req('mobility', 10, undefined, 'morning'), ctx))
+      const evening = hold(generateRoutine(req('mobility', 10, undefined, 'evening'), ctx))
+      const common = [...morning.keys()].filter((id) => evening.has(id))
+      expect(common.length).toBeGreaterThan(0)
+      for (const id of common) expect(morning.get(id)!).toBeLessThanOrEqual(evening.get(id)!)
+      const sum = (m: Map<string, number>) => common.reduce((s, id) => s + m.get(id)!, 0)
+      expect(sum(morning)).toBeLessThan(sum(evening))
+    }
+  })
+})
+
+describe('generateRoutine, niveau 1 sans matériel', () => {
+  const level1 = ctxOf({ levels: levelsAll(1), endWithBreathing: false })
+  const kinds: RoutineKind[] = ['mobility', 'core', 'balance', 'breathing', 'mix']
+  const cases = kinds.flatMap((k) =>
+    ([5, 10, 15] as DurationMin[]).flatMap((m) =>
+      (['morning', 'evening'] as const).map((a) => [k, m, a] as const),
+    ),
+  )
+  it.each(cases)('%s %i min (%s) reste à ±30 s', (kind, min, ambiance) => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const r = generateRoutine(req(kind, min, undefined, ambiance), { ...level1, seed })
+      expect(Math.abs(r.totalSec - min * 60)).toBeLessThanOrEqual(DURATION_TOLERANCE_SEC)
+    }
   })
 })
 
@@ -326,6 +375,17 @@ describe('generateRoutine, cas limites', () => {
   })
 })
 
+describe('findReplacement, ambiance', () => {
+  it('le remplaçant suit l’ambiance de la routine', () => {
+    const ctx = ctxOf({ endWithBreathing: false })
+    for (const ambiance of ['morning', 'evening'] as const) {
+      const routine = generateRoutine(req('mobility', 10, 'hips', ambiance), ctx)
+      const repl = findReplacement(routine.items[0], routine, ctx)!
+      expect(repl[0].durationSec).toBe(ambianceHold(byId(repl[0].exerciseId), ambiance))
+    }
+  })
+})
+
 describe('findReplacement', () => {
   it('même type, zone commune, absent de la routine', () => {
     const ctx = ctxOf()
@@ -340,7 +400,7 @@ describe('findReplacement', () => {
     expect(e.zones.some((z) => replaced.zones.includes(z))).toBe(true)
     expect(routine.items.map((i) => i.exerciseId)).not.toContain(e.id)
     if (e.unilateral) expect(repl.map((i) => i.side)).toEqual(['left', 'right'])
-    expect(repl[0].durationSec).toBe(e.durationSec)
+    expect(repl[0].durationSec).toBe(ambianceHold(e, routine.request.ambiance))
   })
 
   it('respecte les filtres stricts', () => {

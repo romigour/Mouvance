@@ -1,6 +1,7 @@
 import { AXES, NEIGHBORS, axisOfExercise } from './zones'
 import { createRng } from './random'
 import type {
+  Ambiance,
   Axis,
   Equipment,
   Exercise,
@@ -16,6 +17,18 @@ export const TRANSITION_SEC = 5
 export const DURATION_TOLERANCE_SEC = 30
 export const MAX_HOLD_FACTOR = 1.5
 export const CLOSING_BREATH_SEC = 60
+
+/** Maintiens plus courts le matin, plus longs le soir (spec §10, préférence 3). */
+export const AMBIANCE_HOLD_FACTOR: Record<Ambiance, number> = { morning: 0.85, evening: 1.15 }
+
+const floor5 = (n: number) => Math.floor(n / 5) * 5
+const round5 = (n: number) => Math.round(n / 5) * 5
+
+/** Durée de maintien de départ : la durée du catalogue selon l'ambiance, par pas de 5 s, entre 5 s et le plafond. */
+export function ambianceHold(ex: Exercise, ambiance: Ambiance): number {
+  const cap = Math.max(5, floor5(MAX_HOLD_FACTOR * ex.durationSec))
+  return Math.min(cap, Math.max(5, round5(ex.durationSec * AMBIANCE_HOLD_FACTOR[ambiance])))
+}
 
 export interface GeneratorContext {
   catalog: Exercise[]
@@ -42,6 +55,8 @@ interface Scored {
 interface Block {
   ex: Exercise
   score: number
+  /** Maintien de départ (selon l'ambiance), avant tout allongement. */
+  baseSec: number
   durationSec: number
 }
 
@@ -114,24 +129,21 @@ function blockItems(block: Block): RoutineItem[] {
   return [{ exerciseId: block.ex.id, durationSec: block.durationSec }]
 }
 
-function toBlock(s: Scored): Block {
-  return { ex: s.ex, score: s.score, durationSec: s.ex.durationSec }
-}
-
-function roundTo5(n: number): number {
-  return Math.round(n / 5) * 5
+function toBlock(s: Scored, ambiance: Ambiance): Block {
+  const baseSec = ambianceHold(s.ex, ambiance)
+  return { ex: s.ex, score: s.score, baseSec, durationSec: baseSec }
 }
 
 /** Étape 7 : allonge tous les maintiens d'un même facteur, au plus MAX_HOLD_FACTOR. */
 function lengthenHolds(blocks: Block[], target: number): void {
   const lower = target - DURATION_TOLERANCE_SEC
   const upper = target + DURATION_TOLERANCE_SEC
-  const base = blocks.map((b) => b.ex.durationSec)
+  const base = blocks.map((b) => b.baseSec)
   const apply = (f: number) =>
     blocks.forEach((b, i) => {
-      // plafond arrondi vers le bas : jamais plus de MAX_HOLD_FACTOR fois la durée par défaut
-      const cap = Math.floor((base[i] * MAX_HOLD_FACTOR) / 5) * 5
-      b.durationSec = Math.max(base[i], Math.min(roundTo5(base[i] * f), cap))
+      // plafond arrondi vers le bas : jamais plus de MAX_HOLD_FACTOR fois la durée du catalogue
+      const cap = floor5(b.ex.durationSec * MAX_HOLD_FACTOR)
+      b.durationSec = Math.max(base[i], Math.min(round5(base[i] * f), cap))
     })
 
   const holdSum = blocks.reduce((s, b) => s + (b.ex.unilateral ? 2 : 1) * b.durationSec, 0)
@@ -195,7 +207,7 @@ export function generateRoutine(req: RoutineRequest, ctx: GeneratorContext): Rou
     for (const q of round) {
       if (blocksTotal(blocks) >= lower) break
       const s = q.shift()!
-      const block = toBlock(s)
+      const block = toBlock(s, req.ambiance)
       if (blocksTotal(blocks) + blockCost(block) <= upper) {
         blocks.push(block)
         chosen.add(s.ex.id)
@@ -210,7 +222,7 @@ export function generateRoutine(req: RoutineRequest, ctx: GeneratorContext): Rou
   for (const s of candidates) {
     if (blocksTotal(blocks) >= lower) break
     if (chosen.has(s.ex.id) || inCircle(s)) continue
-    const block = toBlock(s)
+    const block = toBlock(s, req.ambiance)
     if (blocksTotal(blocks) + blockCost(block) <= upper) {
       blocks.push(block)
       chosen.add(s.ex.id)
@@ -222,18 +234,32 @@ export function generateRoutine(req: RoutineRequest, ctx: GeneratorContext): Rou
   if (blocksTotal(blocks) < lower) lengthenHolds(blocks, target)
 
   // Étape 9 : reprendre des exercices déjà choisis, jamais deux fois de suite le même.
+  // Une reprise peut s'insérer n'importe où où ses deux voisins sont d'autres exercices :
+  // la limiter à la fin de la liste interdisait de reprendre le dernier exercice choisi.
   const originals = [...blocks].sort((a, b) => b.score - a.score)
+  const insertionIndex = (id: string): number => {
+    for (let i = blocks.length; i >= 0; i--) {
+      if (blocks[i - 1]?.ex.id !== id && blocks[i]?.ex.id !== id) return i
+    }
+    return -1
+  }
   for (let pass = 0; pass < MAX_REPEAT_PASSES && blocks.length > 0; pass++) {
     let added = false
     for (const b of originals) {
       if (blocksTotal(blocks) >= lower) break
-      if (blocks[blocks.length - 1].ex.id === b.ex.id) continue
+      const at = insertionIndex(b.ex.id)
+      if (at < 0) continue
       const total = blocksTotal(blocks)
-      const copies = [b, { ...b, durationSec: b.ex.durationSec }]
-      const fitting = copies.find((c) => total + blockCost(c) <= upper)
-      if (fitting) {
-        blocks.push({ ...fitting })
-        added = true
+      // la reprise garde le maintien de l'original, raccourci au besoin (jamais sous la durée
+      // du catalogue ni sous le maintien de départ) pour tenir dans la fenêtre.
+      const floorSec = Math.min(b.baseSec, b.ex.durationSec)
+      for (let d = b.durationSec; d >= floorSec; d -= 5) {
+        const copy = { ...b, durationSec: d }
+        if (total + blockCost(copy) <= upper) {
+          blocks.splice(at, 0, copy)
+          added = true
+          break
+        }
       }
     }
     if (!added || blocksTotal(blocks) >= lower) break
@@ -266,5 +292,5 @@ export function findReplacement(
         ? s.ex.zones.some((z) => replaced.zones.includes(z))
         : axisOfExercise(s.ex) === replacedAxis),
   )
-  return best ? blockItems(toBlock(best)) : null
+  return best ? blockItems(toBlock(best, req.ambiance)) : null
 }
