@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useLoad, useRepos } from '../../app/data'
 import { TEST_PROTOCOL } from '../../catalog/testProtocol'
-import { computeLevels } from '../../domain/levels'
+import { computeLevels, computePriorities } from '../../domain/levels'
+import { defaultPlan } from '../../domain/plan'
 import type { TestAnswer, TestResult } from '../../domain/types'
 import { keepScreenOn } from '../../session/wakeLock'
 import { ProgressSegments } from '../../ui/ProgressSegments'
@@ -58,6 +59,17 @@ export default function TestPage() {
     if (window.confirm(CONFIRM_TEXT)) navigate('/', { replace: true })
   }
 
+  /** Au premier test, propose le plan par défaut ; un plan existant n'est jamais écrasé. */
+  const createDefaultPlan = async (levels: TestResult['levels']) => {
+    try {
+      const [plan, profile] = await Promise.all([repos.plan.get(), repos.profile.get()])
+      if (!plan && profile) await repos.plan.save(defaultPlan(computePriorities(levels, profile)))
+    } catch (error) {
+      // Le résultat est déjà enregistré : le plan manquant ne doit pas faire refaire le test.
+      console.error('Création du plan par défaut impossible', error)
+    }
+  }
+
   const submit = async (answer: TestAnswer) => {
     if (savingRef.current) return
     const next = [...answers, answer]
@@ -70,11 +82,9 @@ export default function TestPage() {
     savingRef.current = true
     setSaving(true)
     try {
-      await repos.testResults.add({
-        date: new Date().toISOString(),
-        answers: next,
-        levels: computeLevels(next),
-      })
+      const levels = computeLevels(next)
+      await repos.testResults.add({ date: new Date().toISOString(), answers: next, levels })
+      await createDefaultPlan(levels)
       navigate('/test/resultat', { replace: true })
     } catch (error) {
       console.error('Enregistrement du test impossible', error)

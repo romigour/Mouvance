@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import { RepositoriesProvider } from '../../app/data'
 import { TEST_PROTOCOL } from '../../catalog/testProtocol'
 import { computeLevels } from '../../domain/levels'
-import type { Profile, TestAnswer, TestResult } from '../../domain/types'
+import type { Profile, TestAnswer, TestResult, WeeklyPlan } from '../../domain/types'
 import { createMemoryRepositories } from '../../storage/memory'
 import TestPage from './TestPage'
 
@@ -38,8 +38,8 @@ function History() {
   )
 }
 
-function setup(testResults: TestResult[] = [], entries = ['/test']) {
-  const repos = createMemoryRepositories({ profile, testResults })
+function setup(testResults: TestResult[] = [], entries = ['/test'], plan?: WeeklyPlan) {
+  const repos = createMemoryRepositories({ profile, testResults, ...(plan ? { plan } : {}) })
   render(
     <RepositoriesProvider repos={repos}>
       <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
@@ -187,6 +187,36 @@ describe('TestPage', () => {
     expect(saved[0].answers).toEqual(answers)
     expect(saved[0].levels).toEqual(computeLevels(answers))
     expect(Number.isNaN(Date.parse(saved[0].date))).toBe(false)
+  })
+
+  /** Les neuf épreuves, réponses quelconques, jusqu'à la page résultat. */
+  async function finishTest() {
+    await doChoices()
+    await screen.findByRole('heading', { name: 'Planche sur les avant-bras' })
+    for (let i = 0; i < 5; i++) {
+      timeOnce(20)
+      click('Suivant')
+    }
+    await screen.findByRole('heading', { name: 'Pause respiratoire' })
+    timeOnce(20)
+    click('Suivant')
+    await screen.findByRole('heading', { name: 'Page résultat' })
+  }
+
+  it('le premier résultat enregistre aussi le plan par défaut', async () => {
+    const repos = setup()
+    expect(await repos.plan.get()).toBeUndefined()
+    await finishTest()
+    const plan = await repos.plan.get()
+    expect(plan?.days).toHaveLength(4)
+    expect(plan?.days[0]).toMatchObject({ weekday: 0, kind: 'mobility' })
+  })
+
+  it('un plan existant n’est jamais écrasé par un nouveau test', async () => {
+    const existing: WeeklyPlan = { days: [{ weekday: 1, kind: 'breathing', durationMin: 5 }] }
+    const repos = setup([previous([])], ['/test'], existing)
+    await finishTest()
+    expect(await repos.plan.get()).toEqual(existing)
   })
 
   it('enregistre une seule fois même sur un double toucher', async () => {

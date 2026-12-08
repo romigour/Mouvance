@@ -59,15 +59,12 @@ describe('TestResultPage', () => {
     expect(screen.getByRole('img', { name: 'Chevilles : niveau 2 sur 4, priorité' })).toBeInTheDocument()
   })
 
-  it('« Voir mon plan » crée le plan par défaut au premier test', async () => {
+  it('« Voir mon plan » ouvre le plan sans rien écrire', async () => {
     const repos = setup()
     await screen.findByRole('heading', { name: 'Ton profil' })
-    expect(await repos.plan.get()).toBeUndefined()
     fireEvent.click(screen.getByRole('button', { name: 'Voir mon plan' }))
     await screen.findByRole('heading', { name: 'Page plan' })
-    const plan = await repos.plan.get()
-    expect(plan?.days).toHaveLength(4)
-    expect(plan?.days[0]).toMatchObject({ weekday: 0, kind: 'mobility' })
+    expect(await repos.plan.get()).toBeUndefined()
   })
 
   it('« Voir mon plan » garde le plan existant', async () => {

@@ -1,14 +1,12 @@
 import { Navigate, useNavigate } from 'react-router'
-import { useLoad, useRepos } from '../../app/data'
+import { useLoad } from '../../app/data'
 import { computePriorities, PRIORITY_COUNT } from '../../domain/levels'
-import { defaultPlan } from '../../domain/plan'
 import { AXES, AXIS_SHORT_LABELS } from '../../domain/zones'
 import { Button } from '../../ui/Button'
 import { LevelDots } from '../../ui/LevelDots'
 import './test.css'
 
 export default function TestResultPage() {
-  const repos = useRepos()
   const navigate = useNavigate()
   const data = useLoad(async (r) => {
     const results = await r.testResults.list()
@@ -21,11 +19,6 @@ export default function TestResultPage() {
 
   const priorities = computePriorities(last.levels, profile)
   const top = priorities.slice(0, PRIORITY_COUNT)
-
-  const seePlan = async () => {
-    if (!(await repos.plan.get())) await repos.plan.save(defaultPlan(priorities))
-    navigate('/plan')
-  }
 
   return (
     <div className="test test--result">
@@ -52,7 +45,7 @@ export default function TestResultPage() {
         })}
       </ul>
       <footer className="test-footer">
-        <Button onClick={() => void seePlan()}>Voir mon plan</Button>
+        <Button onClick={() => navigate('/plan')}>Voir mon plan</Button>
       </footer>
     </div>
   )
