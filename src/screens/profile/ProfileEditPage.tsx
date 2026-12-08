@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { useLoad, useRepos } from '../../app/data'
+import { useBack } from '../../app/useBack'
 import type { Axis, Equipment, Profile } from '../../domain/types'
 import { Button } from '../../ui/Button'
 import { TopBar } from '../../ui/TopBar'
@@ -24,7 +25,7 @@ export default function ProfileEditPage() {
 
 function Editor({ step, profile }: { step: string; profile: Profile }) {
   const repos = useRepos()
-  const navigate = useNavigate()
+  const back = useBack('/profil')
   const [sports, setSports] = useState<SportsValue>({
     sports: profile.sports,
     otherSport: profile.otherSport,
@@ -46,7 +47,7 @@ function Editor({ step, profile }: { step: string; profile: Profile }) {
     } else {
       await repos.profile.save({ ...profile, goals })
     }
-    navigate('/profil')
+    back()
   }
 
   return (

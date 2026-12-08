@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { LevelDots } from './LevelDots'
 import { TabBar } from './TabBar'
+import { TopBar } from './TopBar'
 import { Toggle } from './Toggle'
 
 describe('TabBar', () => {
@@ -46,5 +47,55 @@ describe('Toggle', () => {
     expect(sw).toHaveAttribute('aria-checked', 'false')
     fireEvent.click(sw)
     expect(sw).toHaveAttribute('aria-checked', 'true')
+  })
+})
+
+function Probe() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  return (
+    <>
+      <p data-testid="path">{location.pathname}</p>
+      <button type="button" onClick={() => navigate(-1)}>
+        historique
+      </button>
+    </>
+  )
+}
+
+describe('TopBar', () => {
+  it('la flèche de retour revient dans l’historique quand il y en a un', () => {
+    render(
+      <MemoryRouter initialEntries={['/', '/exercices?evites=1', '/exercices/x']} initialIndex={2}>
+        <TopBar back={{ to: '/exercices' }} />
+        <Probe />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('link', { name: 'Retour' }))
+    expect(screen.getByTestId('path')).toHaveTextContent('/exercices')
+  })
+
+  it('sans historique, la flèche remplace l’entrée : le retour système ne revient pas dessus', () => {
+    render(
+      <MemoryRouter initialEntries={['/profil']}>
+        <TopBar back={{ to: '/' }} />
+        <Probe />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('link', { name: 'Retour' }))
+    expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/)
+    fireEvent.click(screen.getByRole('button', { name: 'historique' }))
+    expect(screen.getByTestId('path')).not.toHaveTextContent('/profil')
+  })
+
+  it('la croix Fermer précède le titre', () => {
+    render(
+      <MemoryRouter>
+        <TopBar title="Test de départ" onClose={() => {}} />
+      </MemoryRouter>,
+    )
+    const close = screen.getByRole('button', { name: 'Fermer' })
+    const title = screen.getByRole('heading', { name: 'Test de départ' })
+    expect(close.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

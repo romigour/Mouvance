@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { RepositoriesProvider } from '../../app/data'
 import { createMemoryRepositories } from '../../storage/memory'
 import type { Profile, TestResult } from '../../domain/types'
@@ -45,11 +45,25 @@ const user = {
   },
 }
 
-function setup(seed: { profile: Profile; testResults?: TestResult[] }, path = '/profil') {
+function Probe() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  return (
+    <>
+      <p data-testid="path">{location.pathname}</p>
+      <button type="button" onClick={() => navigate(-1)}>
+        historique
+      </button>
+    </>
+  )
+}
+
+function setup(seed: { profile: Profile; testResults?: TestResult[] }, path: string | string[] = '/profil') {
   const repos = createMemoryRepositories(seed)
   render(
     <RepositoriesProvider repos={repos}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter initialEntries={Array.isArray(path) ? path : [path]} initialIndex={Array.isArray(path) ? path.length - 1 : 0}>
+        <Probe />
         <Routes>
           <Route path="/profil" element={<ProfilePage />} />
           <Route path="/profil/:step" element={<ProfileEditPage />} />
@@ -116,6 +130,17 @@ describe('ProfilePage', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
     expect(await screen.findByRole('heading', { name: 'Profil' })).toBeInTheDocument()
     expect((await repos.profile.get())?.equipment).toEqual(['mat', 'band', 'ball'])
+  })
+
+  it('« Enregistrer » revient au profil sans empiler : le retour système quitte le profil', async () => {
+    const { user } = setup({ profile }, ['/', '/profil'])
+    await user.click(await screen.findByRole('link', { name: /Matériel/ }))
+    await screen.findByRole('heading', { name: 'Ton matériel' })
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByRole('heading', { name: 'Profil' })
+    expect(screen.getByTestId('path')).toHaveTextContent('/profil')
+    await user.click(screen.getByRole('button', { name: 'historique' }))
+    expect(await screen.findByRole('heading', { name: 'Accueil' })).toBeInTheDocument()
   })
 
   it('un champ « Ton sport » vide est enregistré sans valeur', async () => {

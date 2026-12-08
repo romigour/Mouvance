@@ -1,6 +1,24 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useBack } from '../app/useBack'
 import { IconBack, IconClose } from './icons'
+
+function BackLink({ to, label }: { to: string; label?: string }) {
+  const back = useBack(to)
+  return (
+    <Link
+      to={to}
+      className="topbar-action"
+      aria-label={label ?? 'Retour'}
+      onClick={(event) => {
+        event.preventDefault()
+        back()
+      }}
+    >
+      <IconBack />
+    </Link>
+  )
+}
 
 export function TopBar({
   title,
@@ -15,18 +33,14 @@ export function TopBar({
 }) {
   return (
     <header className="topbar">
-      {back && (
-        <Link to={back.to} className="topbar-action" aria-label={back.label ?? 'Retour'}>
-          <IconBack />
-        </Link>
-      )}
-      {title ? <h1 className="topbar-title t-titre-barre">{title}</h1> : <span className="topbar-title" />}
-      {right}
+      {back && <BackLink to={back.to} label={back.label} />}
       {onClose && (
         <button type="button" className="topbar-action" aria-label="Fermer" onClick={onClose}>
           <IconClose />
         </button>
       )}
+      {title ? <h1 className="topbar-title t-titre-barre">{title}</h1> : <span className="topbar-title" />}
+      {right}
     </header>
   )
 }
