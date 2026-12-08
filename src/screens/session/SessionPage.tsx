@@ -51,7 +51,9 @@ function ActiveSession({
   const [state, setState] = useState(() => startSession(routine))
   const stateRef = useRef(state)
   const [startIso] = useState(() => new Date().toISOString())
-  const replacedHere = useRef<string[]>([])
+  const [replacedHere, setReplacedHere] = useState<string[]>([])
+  // Même liste que `replacedHere`, lisible sans attendre le rendu (voir replace).
+  const replacedRef = useRef<string[]>([])
   // Dernier état annoncé hors pause : après « Passer » ou « Remplacer » en pause, la reprise annonce la suite.
   const lastAnnouncedRef = useRef(state)
   const voiceRef = useRef<Voice | null>(null)
@@ -152,11 +154,11 @@ function ActiveSession({
     () =>
       replacementFor(state, request, {
         ...ctx,
-        avoided: [...ctx.avoided, ...replacedHere.current],
+        avoided: [...ctx.avoided, ...replacedHere],
       }),
     // seuls les éléments, l'index et la phase changent la réponse
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.items, state.index, finished, request, ctx],
+    [state.items, state.index, finished, request, ctx, replacedHere],
   )
 
   const item = state.items[Math.min(state.index, state.items.length - 1)]
@@ -178,14 +180,15 @@ function ActiveSession({
     const current = stateRef.current
     const items = replacementFor(current, request, {
       ...ctx,
-      avoided: [...ctx.avoided, ...replacedHere.current],
+      avoided: [...ctx.avoided, ...replacedRef.current],
     })
     if (!items) return
     const replacedId = current.items[current.index].exerciseId
     repos.avoided
       .add(replacedId, new Date().toISOString())
       .catch((error: unknown) => console.error('Enregistrement de l’exercice évité impossible', error))
-    replacedHere.current = [...replacedHere.current, replacedId]
+    replacedRef.current = [...replacedRef.current, replacedId]
+    setReplacedHere(replacedRef.current)
     step({ type: 'replace', items })
   }
 
