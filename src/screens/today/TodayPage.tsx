@@ -11,6 +11,7 @@ import {
   todayRequest,
 } from '../../app/routine'
 import { useRoutine } from '../../app/useRoutine'
+import { useToday } from '../../app/useToday'
 import { getExercise } from '../../catalog'
 import { ambianceAt } from '../../domain/ambiance'
 import { weekStatus, weekdayOf } from '../../domain/plan'
@@ -27,15 +28,18 @@ import './today.css'
 
 export default function TodayPage() {
   const navigate = useNavigate()
-  const [now] = useState(() => new Date())
-  const [ambiance, setAmbiance] = useState<Ambiance>(() => ambianceAt(now))
+  const now = useToday()
+  // Le choix d'ambiance ne vaut que pour le jour où il a été fait.
+  const [choice, setChoice] = useState<{ day: Date; value: Ambiance }>()
+  const ambiance = choice?.day === now ? choice.value : ambianceAt(now)
   const data = useLoad(
     async (r) => ({
       plan: await r.plan.get(),
       sessions: await r.sessions.list(),
       results: await r.testResults.list(),
+      profile: await r.profile.get(),
     }),
-    [],
+    [now],
   )
   const loaded = data.status === 'ready' ? data.value : undefined
   const planned = loaded ? todayRequest(loaded.plan, now, ambiance) : undefined
@@ -55,12 +59,13 @@ export default function TodayPage() {
   )
   if (!loaded || !planned) return header
 
-  const { plan, sessions, results } = loaded
+  const { plan, sessions, results, profile } = loaded
+  const since = profile ? new Date(profile.createdAt) : undefined
   const complete = sessions.filter((s) => s.complete)
-  const week = weekStatus(plan, complete, now)
+  const week = weekStatus(plan, complete, now, since)
   const todayWeekday = weekdayOf(now)
   const doneToday = week[todayWeekday].status === 'done'
-  const completion = weekCompletion(plan, complete, now)
+  const completion = weekCompletion(plan, complete, now, since)
   const { request } = planned
 
   const start = () => {
@@ -96,7 +101,7 @@ export default function TodayPage() {
                 <button
                   type="button"
                   className="day-ambiance t-secondaire"
-                  onClick={() => setAmbiance(ambiance === 'morning' ? 'evening' : 'morning')}
+                  onClick={() => setChoice({ day: now, value: ambiance === 'morning' ? 'evening' : 'morning' })}
                 >
                   {ambiance === 'evening' && <IconMoon />}
                   {ambiance === 'evening' ? 'Soir · calme' : 'Matin · dynamique'}

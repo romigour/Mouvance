@@ -131,6 +131,33 @@ describe('TodayPage', () => {
     }
   })
 
+  it('au retour dans l’app le lendemain, la date, l’ambiance et la routine sont ceux du nouveau jour', async () => {
+    setup({ testResults: [result], plan })
+    expect(await screen.findByText('Mercredi 9 décembre')).toBeInTheDocument()
+    expect(screen.getByText('Soir · calme')).toBeInTheDocument()
+    vi.setSystemTime(new Date(2026, 11, 10, 8))
+    fireEvent(document, new Event('visibilitychange'))
+    expect(await screen.findByText('Jeudi 10 décembre')).toBeInTheDocument()
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    expect(screen.getByText('Matin · dynamique')).toBeInTheDocument()
+    expect(screen.getByText('Jour de repos')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Commencer' }))
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Ailleurs' })).toBeInTheDocument())
+    const url = new URL(screen.getByTestId('where').textContent ?? '', 'http://x')
+    expect(url.searchParams.get('amb')).toBe('morning')
+    expect(url.searchParams.get('kind')).not.toBe('core')
+  })
+
+  it('la première semaine, les jours prévus avant l’installation ne sont pas comptés', async () => {
+    setup({
+      testResults: [result],
+      plan,
+      profile: { ...profile, createdAt: new Date(2026, 11, 9, 7).toISOString() },
+    })
+    expect(await screen.findByText('0 / 1 faites')).toBeInTheDocument()
+    expect(screen.getByLabelText('Lundi : repos')).toBeInTheDocument()
+  })
+
   it('« Commencer » ouvre la séance avec la graine du jour', async () => {
     setup({ testResults: [result], plan })
     fireEvent.click(await screen.findByRole('button', { name: 'Commencer' }))

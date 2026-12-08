@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useLoad } from '../../app/data'
+import { useToday } from '../../app/useToday'
 import { formatClock, formatShortDate, formatTotalTime, formatWeekdayDate } from '../../app/format'
 import { TEST_PROTOCOL } from '../../catalog/testProtocol'
 import { levelChanges, nextTestDate, sessionTotals, timedSeries, weekCompletion } from '../../domain/progress'
@@ -26,16 +27,22 @@ function levelDelta(delta: number): { text: string; suffix: string; positive: bo
 export default function ProgressPage() {
   const navigate = useNavigate()
   const [itemId, setItemId] = useState('plank')
+  const now = useToday()
   const data = useLoad(async (r) => {
-    const [sessions, results, plan] = await Promise.all([r.sessions.list(), r.testResults.list(), r.plan.get()])
-    return { sessions, results, plan, now: new Date() }
-  }, [])
+    const [sessions, results, plan, profile] = await Promise.all([
+      r.sessions.list(),
+      r.testResults.list(),
+      r.plan.get(),
+      r.profile.get(),
+    ])
+    return { sessions, results, plan, profile }
+  }, [now])
   if (data.status === 'loading') return null
-  const { sessions, results, plan, now } = data.value
+  const { sessions, results, plan, profile } = data.value
 
   const complete = sessions.filter((s) => s.complete)
   const start = historyStart(sessions, results)
-  const week = weekCompletion(plan, complete, now)
+  const week = weekCompletion(plan, complete, now, profile ? new Date(profile.createdAt) : undefined)
   const totalSec = sessionTotals(sessions).totalSec
 
   const item = TIMED_ITEMS.find((i) => i.id === itemId) ?? TIMED_ITEMS[0]

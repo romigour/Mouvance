@@ -70,6 +70,15 @@ describe('ProgressPage', () => {
     expect(screen.getByText('Depuis le 20 nov.')).toBeInTheDocument()
   })
 
+  it('à la reprise de l’app une autre semaine, le compte de la semaine suit la date', async () => {
+    setup({ plan, sessions: [session(at(11, 7), 600, true)] })
+    const week = async () => within((await screen.findByText('cette semaine')).parentElement!)
+    expect((await week()).getByText('1 / 2')).toBeInTheDocument()
+    vi.setSystemTime(new Date(2026, 11, 16, 10))
+    fireEvent(document, new Event('visibilitychange'))
+    expect(await screen.findByText('0 / 2')).toBeInTheDocument()
+  })
+
   it('annonce les niveaux gagnés, inchangés et perdus', async () => {
     setup({ testResults: [earlier, later] })
     expect(await screen.findByLabelText('Chevilles : niveau 3 sur 4, plus 1')).toBeInTheDocument()
